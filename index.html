@@ -2964,9 +2964,11 @@ function rkMedal(m){const t=rkTier(m);return `<span class="rkm" style="--mc:${RK
 const ACC={sb:null,user:null,prof:null,busy:false,tab:'login',msg:'',boardTab:'multi'};var RANKED=null,rkRoundDone=-1,rkWinSeen=0,rkSavedMap=null;
 const escH=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function accInit(){if(SRV||!window.supabase||!window.supabase.createClient){accRender();return}
-  try{ACC.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'lltc-auth'}});if(!ACC.sb||!ACC.sb.auth||!ACC.sb.from)throw 0}catch(e){ACC.sb=null;accRender();return}
+  try{try{localStorage.removeItem('lltc-auth')}catch(e){}ACC.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'lltc-auth',storage:window.sessionStorage}});if(!ACC.sb||!ACC.sb.auth||!ACC.sb.from)throw 0}catch(e){ACC.sb=null;accRender();return}
   ACC.sb.auth.onAuthStateChange((ev,s)=>{const u=s?.user||null;if((u&&u.id)!==(ACC.user&&ACC.user.id)){ACC.user=u;accLoad()}});
-  ACC.sb.auth.getSession().then(({data})=>{ACC.user=data?.session?.user||null;accLoad()}).catch(()=>accRender())}
+  ACC.sb.auth.getSession().then(({data})=>{ACC.user=data?.session?.user||null;accLoad();
+    // every time the game is opened: ask to log in first (unless joining a room link)
+    if(!ACC.user&&!/^#r-/.test(location.hash||'')&&$id('lobby').dataset.s==='start'){ACC.tab='login';ACC.msg='';ACC.gate=true;screen('acct');accRender()}}).catch(()=>accRender())}
 async function accLoad(){if(!ACC.user){ACC.prof=null;accRender();return}
   try{const{data}=await ACC.sb.from('profiles').select('*').eq('id',ACC.user.id).maybeSingle();ACC.prof=data||null}catch(e){}
   // a ranked solo round that was left by closing the page counts as a loss
@@ -2987,7 +2989,9 @@ function accRender(){const chip=$id('acctChip'),sub=$id('goAcctS');
   const reg=ACC.tab==='reg';box.innerHTML=`<div class="acc-tabs"><button type="button" class="mapb${reg?'':' on'}" data-tab="login">Login</button><button type="button" class="mapb${reg?' on':''}" data-tab="reg">Register</button></div>
     <form class="acc-form" id="accForm"><input id="accUser" maxlength="16" placeholder="${reg?'Username (3-16 letters, numbers, _)':'Username'}" autocomplete="username">
     <input id="accPass" type="password" placeholder="Password (min. 6 characters)" autocomplete="${reg?'new-password':'current-password'}">${reg?'<input id="accPass2" type="password" placeholder="Repeat password" autocomplete="new-password">':''}
-    <button class="go" type="submit"${ACC.busy?' disabled':''}>${reg?'Create account':'Login'}</button></form><p class="acc-msg" id="accMsg">${escH(ACC.msg)}</p>`;
+    <button class="go" type="submit"${ACC.busy?' disabled':''}>${reg?'Create account':'Login'}</button></form><p class="acc-msg" id="accMsg">${escH(ACC.msg)}</p>${ACC.gate?'<button type="button" class="mapb" id="accGuest" style="display:block;margin:8px auto 0">Play without an account (no Ranked)</button>':''}`;
+  {const bk=$id('acctPanel').querySelector('.back');if(bk)bk.hidden=!!ACC.gate}
+  if($id('accGuest'))$id('accGuest').onclick=()=>{ACC.gate=false;const bk=$id('acctPanel').querySelector('.back');if(bk)bk.hidden=false;screen('start')};
   for(const b of box.querySelectorAll('[data-tab]'))b.onclick=()=>{ACC.tab=b.dataset.tab;ACC.msg='';accRender()};
   $id('accForm').onsubmit=e=>{e.preventDefault();accSubmit(reg)}}
 // accounts use username + password only: the login email is made from the username and is never shown or mailed
@@ -3002,7 +3006,7 @@ async function accSubmit(reg){if(ACC.busy)return;const un=$id('accUser').value.t
       if(!data.session){ACC.tab='login';ACC.busy=false;ACC.msg='Account created, but the server still asks for an email check. Ask the admin to turn off "Confirm email" in Supabase.';accRender();return}
       ACC.user=data.session.user}
     else{const{data,error}=await ACC.sb.auth.signInWithPassword({email:mail,password:pass});if(error)throw error;ACC.user=data.user}
-    ACC.busy=false;ACC.msg='';await accLoad()}
+    ACC.busy=false;ACC.msg='';await accLoad();if(ACC.gate&&ACC.prof){ACC.gate=false;const bk=$id('acctPanel').querySelector('.back');if(bk)bk.hidden=false;screen('start')}}
   catch(e){ACC.busy=false;const m=String(e&&e.message||e);say2(/invalid login/i.test(m)?'Wrong username or password.':/not confirmed/i.test(m)?'This account is not activated yet (admin: turn off "Confirm email" in Supabase).':/already registered|already exists/i.test(m)?'That username is taken.':/rate limit/i.test(m)?'Too many tries, wait a minute and try again.':m)}}
 function needLogin(){if(ACC.prof)return false;ACC.msg=ACC.sb?'Log in to play Ranked.':'';screen('acct');accRender();return true}
 // ---- board ----
