@@ -1387,7 +1387,7 @@ function baseFx(e,dt){if(e.dead)return;
 function arrowTick(dt){
   for(let i=arrows.length-1;i>=0;i--){const a=arrows[i];a.vy+=(a.g??600)*dt;a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt;let gone=a.life<=0||a.y>GY||a.x<0||a.x>WW||DUN&&dSolid(a.x,a.y)&&!(a.sky&&a.y<a.ty-70)||a.sky&&a.kind===4&&a.y>=a.ty-20;
     if(a.kind&&Math.random()<.8)parts.push({x:a.x-Math.sign(a.vx)*8,y:a.y+rnd(-4,4),vx:-a.vx*.12+rnd(-30,30),vy:rnd(-40,20),t:.25,m:.25,col:Math.random()<.5?TPAL(a.t).m:TPAL(a.t).l,s:a.kind===4?4:2.5});
-    if(!gone&&a.t)for(const S of STRALL){if(S.t===a.t)continue;if(TOTEMK.includes(S.k)&&Math.abs(a.x-S.x)<16&&a.y>S.y-95&&a.y<S.y+4){if(!a.hsS||!a.hsS.includes(S.sid)){(a.hsS??=[]).push(S.sid);hitStr(S)}continue}if(S.k==='wall'&&Math.abs(a.x-S.x)<26&&a.y>S.y-118&&a.y<S.y+5||S.k==='ward'&&Math.hypot(a.x-S.x,a.y-(S.y-40))<120){gone=true;a.aoe=0;burst(a.x,a.y,10,TOTEM_COL[S.k],260,60);break}}
+    if(!gone&&a.t)for(const S of STRALL){if(S.t===a.t)continue;if(TOTEMK.includes(S.k)&&Math.abs(a.x-S.x)<16&&a.y>S.y-95&&a.y<S.y+4){if(!a.hsS||!a.hsS.includes(S.sid)){(a.hsS??=[]).push(S.sid);hitStr(S)}continue}if(S.k==='wall'&&Math.abs(a.x-S.x)<26&&a.y>S.y-118&&a.y<S.y+5||S.k==='ward'&&Math.hypot(a.x-S.x,a.y-(S.y-40))<120){gone=true;a.aoe=0;burst(a.x,a.y,10,TOTEM_COL[S.k],260,60);if(S.k==='ward')hitStr(S);break}}
     if(!gone)for(const tg of allEnts()){if(tg.t===a.t||tg.dead)continue;if(Math.abs(tg.x-a.x)<(tg.boss?55:16)&&a.y>tg.y-(tg.boss?135:74)&&a.y<tg.y){
       if(cutGuard(tg,a)){gone=true;break}
       if(tg.w===0&&canParry(tg)&&!a.ref){a.ref=1;a.vx=-a.vx*1.1;a.vy=0;a.g=a.kind?0:150;a.t=tg.t;a.own=tg;a.oy=tg.y;a.life=.8;a.hs=[];onParry(tg,null,'a',-Math.sign(a.vx));floater(tg.x,tg.y-110,'REFLECT!','#ffd24a');break}
