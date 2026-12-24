@@ -1378,7 +1378,7 @@ function drawEvents(){
       for(const[px,py]of[[x,y],[x+S,y],[x,y+S],[x+S,y+S]]){c.fillStyle=gold;c.beginPath();c.moveTo(px,py-6);c.lineTo(px+6,py);c.lineTo(px,py+6);c.lineTo(px-6,py);c.closePath();c.fill();c.fillStyle='#fff3c4';c.fillRect(px-1.5,py-1.5,3,3)}
       if(!rd)cdNum(cx,cy,left,26);keyCap(x+S-16,y+S-15,key,gold);label('ULT · '+ULT_NAME[me.w],cx,y-14,rd);SKR.u=[x,y,S]}
     if(carrying(me)&&!me.dead&&!winner){const s=SKR.e||SKR.u;if(s){const w=168,h=44,x=s[0]-w-26,y=s[1]+s[2]-h,pul=.6+.4*Math.sin(T*6);c.fillStyle='#120a22e0';c.beginPath();c.roundRect(x,y,w,h,10);c.fill();c.strokeStyle=`rgba(255,179,90,${pul})`;c.lineWidth=2.5;c.beginPath();c.roundRect(x,y,w,h,10);c.stroke();keyCap(x+12,y+12,'G','#ffb35a');c.fillStyle='#ffe2b8';c.font='700 15px '+PX;c.textAlign='left';c.fillText('Drop '+(DUN?'bomb':'seed'),x+44,y+h/2+5);SKR.g=[x,y,w,h]}}else SKR.g=null;
-    netHud();if(TUT)tutDraw();drawChat();skillTip();c.restore()});
+    netHud();drawChat();skillTip();c.restore()});
   if(inGame&&CHEST)ovQ.push(()=>{const X=CHEST.x-cam.x,Y=CHEST.y-cam.y-30,m=46;if(X>m&&X<VW-m&&Y>150&&Y<VH-m)return;
     const cx=VW/2,cy=VH/2,dx=X-cx,dy=Y-cy,k=Math.min((VW/2-m)/Math.abs(dx||1e-3),(VH/2-m-40)/Math.abs(dy||1e-3)),px=cx+dx*k,py=Math.max(200,cy+dy*k+20),a=Math.atan2(dy,dx),pu=1+.08*Math.sin(T*6);
     c.save();c.translate(px,py);c.fillStyle='rgba(20,12,30,.75)';c.beginPath();c.arc(0,0,26*pu,0,7);c.fill();c.strokeStyle='#ffd24a';c.lineWidth=2.5;c.stroke();
@@ -1956,8 +1956,8 @@ function tutDraw(){const S=tutSteps(),st=S[TUT.i];if(!st)return;const done=TUT.o
   c.textAlign='right';c.fillStyle='#cfc6e0aa';c.font='500 11px '+PX;c.fillText(TUT.i<S.length-1?'Enter: skip step · Esc: menu':'',x+W-12,y+H-8);
   c.fillStyle='#ffffff22';c.fillRect(x+12,y+H-4,W-24,2);c.fillStyle='#f2c84b';c.fillRect(x+12,y+H-4,(W-24)*(TUT.i+(done?1:0))/S.length,2);c.restore();
   // chapter checklist
-  const chs=[...new Set(S.map(s=>s.ch))];c.save();const lx=14,ly=150,lw=228,lh=26+S.length*19+chs.length*6;uiFrame(lx,ly,lw,lh,8);c.textAlign='left';let yy=ly+22;c.font='700 11px '+PX;c.fillStyle='#f2c84b';c.fillText('TRAINING CHECKLIST',lx+12,yy);yy+=8;
-  S.forEach((s,k)=>{if(k===0||S[k-1].ch!==s.ch)yy+=6;yy+=19;const dn=k<TUT.i||(k===TUT.i&&done),cur=k===TUT.i&&!done;c.fillStyle=dn?'#7dff9a':cur?'#ffd24a':'#8a82aa';c.font=(cur?'700 ':'500 ')+'11.5px '+PX;c.fillText((dn?'✓ ':cur?'▶ ':'· ')+s.t.replace(/\(.*?\)/g,'').split(/[:!.]/)[0].slice(0,30),lx+12,yy)});c.restore()}
+  const chs=[...new Set(S.map(s=>s.ch))];c.save();const lx=14,ly=150,lw=228,lh=40+S.length*19+chs.length*6;uiFrame(lx,ly,lw,lh,8);c.textAlign='left';let yy=ly+22;c.font='700 11px '+PX;c.fillStyle='#f2c84b';c.fillText('TRAINING CHECKLIST',lx+12,yy);yy+=8;
+  S.forEach((s,k)=>{if(k===0||S[k-1].ch!==s.ch)yy+=6;yy+=19;const dn=k<TUT.i||(k===TUT.i&&done),cur=k===TUT.i&&!done;c.fillStyle=dn?'#7dff9a':cur?'#ffd24a':'#b4acd2';c.font=(cur?'700 ':'500 ')+'11.5px '+PX;c.fillText((dn?'✓ ':cur?'▶ ':'· ')+s.t.replace(/\(.*?\)/g,'').split(/[:!.]/)[0].slice(0,30),lx+12,yy)});c.restore()}
 $id('goTut').addEventListener('click',startTut);$id('mvpPrev').addEventListener('click',mvpPreview);$id('snakePrev').addEventListener('click',snakePreview);
 function pmSettings(on){const p=$id('pauseMenu');for(const b of p.querySelectorAll('.pml>.mi'))b.hidden=on||(b.id==='pmRestart'&&!!room);$id('pmSetP').hidden=!on;$id('pmTitle').textContent=on?'Settings':(!room?'Game paused':'Menu');syncOpts();setTimeout(()=>(on?$id('pmSetP').querySelector('.opt'):$id('pmSet')).focus(),20)}
 function openPause(on){const el=$id('pauseMenu');if(!el)return;const solo=!room;el.hidden=!on;paused=on&&solo;for(const k in keys)keys[k]=0;
@@ -3196,7 +3196,7 @@ function render(){
   drawGlows();bloom2(gl2);drawBoxes();drawLabels();
   for(const f of floaters){c.globalAlpha=Math.min(1,f.t*2);c.font='700 18px '+PX;c.textAlign='center';c.strokeStyle='#0d0a1a';c.lineWidth=4;c.strokeText(f.text,f.x-cam.x,f.y-cam.y);c.fillStyle=f.col;c.fillText(f.text,f.x-cam.x,f.y-cam.y)}c.globalAlpha=1;
   c.restore();if(BLUR_ON)lensBlur(DUN&&DCUT&&dunCine()?1:.85);mc.drawImage(VIG2,0,0);
-  if(inGame||!document.getElementById('lobby')||document.getElementById('lobby').hidden){if(dunCine())dunCineOverlay();else{hud();try{anBar();anGraph()}catch(e){}boxLegend();if(MVP)drawMVP()}}
+  if(inGame||!document.getElementById('lobby')||document.getElementById('lobby').hidden){if(dunCine())dunCineOverlay();else{hud();try{anBar();anGraph()}catch(e){}boxLegend();if(MVP)drawMVP();if(TUT){c.save();try{tutDraw()}catch(e){}c.restore()}}}
 }
 let last=performance.now(),acc=0;
 function loop(now){const d=Math.min(.1,(now-last)/1000);last=now;acc+=d;T+=d;if(hitStop>0){hitStop-=d;acc=0}
