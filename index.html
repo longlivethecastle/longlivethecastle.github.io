@@ -3210,7 +3210,7 @@ function render(){
   drawGlows();bloom2(gl2);drawBoxes();drawLabels();
   for(const f of floaters){c.globalAlpha=Math.min(1,f.t*2);c.font='700 18px '+PX;c.textAlign='center';c.strokeStyle='#0d0a1a';c.lineWidth=4;c.strokeText(f.text,f.x-cam.x,f.y-cam.y);c.fillStyle=f.col;c.fillText(f.text,f.x-cam.x,f.y-cam.y)}c.globalAlpha=1;
   c.restore();if(BLUR_ON)lensBlur(DUN&&DCUT&&dunCine()?1:.85);mc.drawImage(VIG2,0,0);
-  if(inGame||!document.getElementById('lobby')||document.getElementById('lobby').hidden){if(dunCine())dunCineOverlay();else{hud();try{anBar();anGraph()}catch(e){}boxLegend();if(MVP)drawMVP();if(TUT){c.save();try{tutDraw()}catch(e){}c.restore()}}}
+  if(inGame||!document.getElementById('lobby')||document.getElementById('lobby').hidden){if(dunCine())dunCineOverlay();else{hud();try{anBar()}catch(e){}boxLegend();if(MVP)drawMVP();if(TUT){c.save();try{tutDraw()}catch(e){}c.restore()}}}
 }
 let last=performance.now(),acc=0;
 function loop(now){const d=Math.min(.1,(now-last)/1000);last=now;acc+=d;T+=d;if(hitStop>0){hitStop-=d;acc=0}
