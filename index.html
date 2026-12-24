@@ -1421,14 +1421,14 @@ function anTick(dt){if(!AN_ON||!inGame||!ANW||TUT)return;if(AN.round!==round){AN
   AN.ht-=dt;if(AN.ht<=0){AN.ht=1;const el=Math.round(ROUND_LEN-roundT);AN.hist.push([el,AN.p]);
     const H=AN.hist,prev=H.length>8?H[H.length-9]:null;if(prev&&Math.abs(AN.p-prev[1])>.14&&el-AN.lastMomT>15){const C=AN.c,P=AN.prevC||{};let bk=null,bv=0;for(const k in C){const dv=(C[k]||0)-(P[k]||0);if(Math.abs(dv)>Math.abs(bv)&&Math.sign(dv)===Math.sign(AN.p-prev[1])){bv=dv;bk=k}}AN.lastMomT=el;AN.mom.push({t:el,dp:AN.p-prev[1],tx:bk?anText(bk,AN.f):'Big swing'})}
     if(H.length%8===0)AN.prevC={...AN.c}}}
-function anBar(){if(!AN_ON||!ANW||!inGame||winner&&!AN.hist.length)return;const x=VW-26,w=12,y0=DUN?268:112,y1=VH-176,h=y1-y0,p=winner?(winner===-1?1:winner===1?0:.5):AN.d;
+function anBar(){if(!AN_ON||!ANW||!inGame||winner&&!AN.hist.length)return;const AY=DUN?198:82,x=VW-26,w=12,y0=AY+(AN.ins.length&&!winner?40+AN.ins.length*22:24),y1=VH-176,h=y1-y0,p=winner?(winner===-1?1:winner===1?0:.5):AN.d;
   c.save();c.fillStyle='#0d0a1acc';c.beginPath();c.roundRect(x-5,y0-24,w+10,h+48,7);c.fill();c.strokeStyle='#c9a24a88';c.lineWidth=1.5;c.stroke();
   const yb=y0+h*(1-p);c.fillStyle=TC[1];c.fillRect(x,y0,w,h);const g=c.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#6cc4ff');g.addColorStop(1,TC[-1]);c.fillStyle=g;c.fillRect(x,yb,w,y1-yb);
   c.fillStyle='#fff';c.fillRect(x-3,yb-1,w+6,2);c.fillStyle='#ffffff55';c.fillRect(x,y0+h/2,w,1);
   c.font='700 11px '+PX;c.textAlign='center';c.fillStyle=TC[1];c.fillText(Math.round((1-p)*100),x+w/2,y0-9);c.fillStyle=TC[-1];c.fillText(Math.round(p*100),x+w/2,y1+18);
   c.restore();
   // insights
-  if(winner||!AN.ins.length||!me)return;c.save();const iw=330,ih=22+AN.ins.length*22,ix=VW-44-iw,iy=y1-ih+20;c.fillStyle='#0d0a1abb';c.beginPath();c.roundRect(ix,iy,iw,ih,8);c.fill();c.strokeStyle='#c9a24a55';c.lineWidth=1;c.stroke();
+  if(winner||!AN.ins.length||!me)return;c.save();const ix=962,iw=VW-12-ix,ih=22+AN.ins.length*22,iy=AY;c.fillStyle='#0d0a1abb';c.beginPath();c.roundRect(ix,iy,iw,ih,8);c.fill();c.strokeStyle='#c9a24a55';c.lineWidth=1;c.stroke();
   c.font='700 11px '+PX;c.textAlign='left';c.fillStyle='#f2b134';c.fillText('LIVE ANALYSIS',ix+10,iy+15);c.textAlign='right';c.fillStyle=AN.d>=.5?TC[-1]:TC[1];c.fillText(`${AN.d>=.5?'Blue':'Red'} ${Math.round(Math.max(AN.d,1-AN.d)*100)}% to win`,ix+iw-10,iy+15);
   c.font='600 13px '+PX;c.textAlign='left';AN.ins.forEach(([tx,v],i)=>{const yy=iy+36+i*22;c.fillStyle=v>0?TC[-1]:TC[1];c.fillText(v>0?'▲':'▼',ix+10,yy);c.fillStyle='#efe6ff';c.fillText(tx,ix+28,yy)});c.restore()}
 function anGraph(){if(!AN_ON||!ANW||!winner||!AN.hist.length||MVP)return;const H=AN.hist,W=620,Hh=124,X=(VW-W)/2,Y=VH-240,last=H[H.length-1][0]||1;
@@ -2981,7 +2981,7 @@ function hud(){{const hide=inGame&&me&&!paused&&!pickOpen;if(cv.style.cursor!==(
     c.restore();
   }
   // feed
-  c.textAlign='right';c.font='500 15px '+PX;feed.forEach((f,i)=>{c.globalAlpha=Math.min(1,f.t);c.fillStyle='#0008';const w=c.measureText(f.text).width;const fy=DUN?150:0;const fxo=AN_ON&&ANW&&inGame?36:0;c.fillRect(VW-24-w-fxo,104+fy+i*26,w+12,22);c.fillStyle=f.col;c.fillText(f.text,VW-18-fxo,120+fy+i*26)});c.globalAlpha=1;
+  c.textAlign='right';c.font='500 15px '+PX;feed.forEach((f,i)=>{c.globalAlpha=Math.min(1,f.t);c.fillStyle='#0008';const w=c.measureText(f.text).width;const fy=(DUN?150:0)+(AN_ON&&ANW&&inGame&&AN.ins.length&&!winner?Math.max(0,(DUN?198:82)+22+AN.ins.length*22+10-(DUN?254:104)):0);const fxo=AN_ON&&ANW&&inGame?36:0;c.fillRect(VW-24-w-fxo,104+fy+i*26,w+12,22);c.fillStyle=f.col;c.fillText(f.text,VW-18-fxo,120+fy+i*26)});c.globalAlpha=1;
   // minimap
   const mx=(VW+600)/2+12+20,mw=VW-12-10-mx,my=56;if(DUN)dunMini(mx,mw);else{uiFrame(mx-10,8,mw+20,66,9);c.fillStyle='#ffffff30';c.fillRect(mx,my,mw,2);
   for(const p of pts){c.fillStyle=p.own?TC[p.own]:'#ccc';c.fillRect(mx+p.x/WW*mw-3,my-6-(GY-p.y)/26,6,8)}
