@@ -255,6 +255,19 @@ claude-header{display:flex;align-items:center;gap:14px;padding:10px max(16px,cal
 .pf-sbox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pf-sbox>div{background:#1c1730;border:2px solid #14101f;border-radius:6px;padding:10px;display:grid;gap:3px}.pf-sbox small{color:#cfc6e6;letter-spacing:.12em;font-size:11px}.pf-sbox b{font:700 15px "Chakra Petch"}.pf-sbox span{color:#bfb6da;font-size:12.5px}
 .pf-rw div{display:grid;grid-template-columns:90px 1fr 90px;gap:8px;align-items:center;background:#1c1730;border:2px solid #14101f;border-radius:6px;padding:7px 10px;margin:5px 0;font-size:13px;opacity:.7}.pf-rw div.on{opacity:1}.pf-rw i{font-style:normal;text-align:right;color:#bfb6da;font-size:12px}.pf-rw .on i{color:#7dff9a}
 @media (max-width:640px){.pf-grid{grid-template-columns:repeat(2,1fr)}.pf-ach{grid-template-columns:1fr}.pf-sbox{grid-template-columns:1fr}.pf-head{grid-template-columns:auto 1fr}.pf-sea{grid-column:1/-1;text-align:left}}
+/* ===== end of round stats ===== */
+.rpk.st{width:min(880px,96%);padding:14px 18px 12px}
+.st-res{font:700 clamp(30px,5cqw,52px) "Chakra Petch";letter-spacing:.12em;text-shadow:0 3px 0 #0008}.st-sub{color:#bfb6da;font-size:13px;margin-bottom:10px}
+.st-me{display:grid;grid-template-columns:1.4fr repeat(5,1fr);gap:6px;margin-bottom:8px}.st-me>div{background:#1c1730;border:2px solid #14101f;border-radius:6px;padding:6px 8px;box-shadow:inset 0 1px 0 #4a4266;text-align:left}
+.st-me small{display:block;color:#bfb6da;font-size:10.5px;letter-spacing:.12em}.st-me b{font:700 18px "Chakra Petch";color:#fff}.st-xp{display:block;height:5px;background:#120d22;border-radius:3px;margin-top:3px;overflow:hidden}.st-xp i{display:block;height:100%;background:#f2b134}
+.st-rk{margin:4px 0 8px;color:#efe8ff;font-size:14px;display:flex;gap:8px;align-items:center;justify-content:center}
+.st-teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}.st-team{background:#120d22;border:2px solid #14101f;border-top:3px solid var(--tc);border-radius:6px;padding:6px 8px}
+.st-team h4{font:700 13px "Chakra Petch";color:var(--tc);letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between;margin:2px 2px 4px}.st-team h4 span{color:#bfb6da}
+.st-team table{width:100%;border-collapse:collapse;font-size:12.5px}.st-team th{color:#8a82aa;font-weight:600;text-align:left;padding:2px 4px;font-size:11px}.st-team td{padding:3px 4px;color:#e8e0ff;border-top:1px solid #ffffff0d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.st-team td:nth-child(n+3),.st-team th:nth-child(n+3){text-align:right}.st-team tr.me td{color:#ffd76a;font-weight:700}
+.mvp{font-style:normal;font:700 9.5px "Chakra Petch";background:#f2b134;color:#3a1d08;border-radius:3px;padding:1px 4px;margin-right:5px;vertical-align:1px}
+.st-btns{display:flex;gap:10px;margin-top:12px}.st-btns .mi{flex:1}.st-btns .mi:disabled{opacity:.6;cursor:default}
+@media (max-width:700px){.st-me{grid-template-columns:repeat(3,1fr)}.st-teams{grid-template-columns:1fr}}
 </style>
 <section class="stage">
   <div class="frame" id="frame">
@@ -328,6 +341,7 @@ claude-header{display:flex;align-items:center;gap:14px;padding:10px max(16px,cal
       <div class="pmset" id="pmSetP" hidden><div class="opts"><button type="button" class="opt" data-px="fsBtn"></button><button type="button" class="opt" data-px="ctrlBtn"></button><button type="button" class="opt" data-px="sfxBtn"></button><button type="button" class="opt" data-px="musBtn"></button><button type="button" class="opt" data-px="shakeBtn"></button><button type="button" class="opt" data-px="glowBtn"></button><button type="button" class="opt" data-px="blurBtn"></button><button type="button" class="opt" data-px="annBtn"></button><button type="button" class="opt" data-px="boxBtn"></button><button type="button" class="opt" data-px="anBtn"></button></div><button type="button" class="mi wide" id="pmSetBack"><b>← Back</b><span>Back to the menu</span></button></div>
       <button type="button" class="mi wide" id="pmExit"><b>Quit</b><span>Back to main menu</span></button></div>
       <p id="pmNote"></p><p>Press <b>P</b> to close</p></div></div>
+    <div class="rpick" id="statsBox" hidden><div class="rpk pm st"><div id="statsBody"></div><div class="st-btns"><button type="button" class="mi wide" id="stNext"><b>Next Round</b><span>Play again</span></button><button type="button" class="mi wide" id="stExit"><b>Exit</b><span>Back to main menu</span></button></div><p>Press <b>Enter</b> for the next round</p></div></div>
     <div class="rpick" id="rolePick" hidden><div class="rpk"><h3>Change role</h3><div class="rpl"></div><p>Press a number <b>1–9, 0</b> or click · <b>Q</b>/<b>Esc</b> to close</p></div></div>
     <div class="touch" id="touch">
       <div><button data-k="l">◀</button><button data-k="r">▶</button><button data-k="down">▼</button></div>
@@ -1533,7 +1547,7 @@ function anGraph(){if(!AN_ON||!ANW||!winner||!AN.hist.length||MVP)return;const H
 function hostTick(dt){
   for(const b of bots){chargeTick(b,dt);if(b.w===8)bardTick(b,dt);bardRegen(b,dt);const inp=winner||TUT&&!b.spar?{}:botThink(b,dt);if(!TUT)botSkill(b);phys(b,inp,dt);b.aimShort=!!inp.short;if(inp.atk)attack(b);if(!winner){baseFx(b,dt);hazardFx(b,dt)}if(b.dead&&!winner){b.rt-=dt;if(b.rt<=0)respawn(b)}
   }
-  if(winT>0){winT-=dt;if(winT<=0){winner=0;round++;newRound()}return}
+  if(winT>0){winT-=dt;if(statsHold()&&winT<1)winT=1;if(winT<=0){winner=0;round++;newRound();statsClose()}return}
   planT-=dt;if(planT<=0){planT=2;planTeams()}
   if(!TUT)roundT=Math.max(0,roundT-dt);if(roundT<=0&&!winner&&!TUT){const d=sc[-1]-sc[1];let w=d>0?-1:d<0?1:2;if(w===2&&(OBJ()==='rock'||OBJ()==='balloon')){if(fb&&Math.abs(fb.x-MID)>1)w=fb.x>MID?-1:1;else{const o=pts.reduce((a,p)=>a+(p.own||0),0);if(o)w=o<0?-1:1}}if(w!==2&&d===0)say(`Time's up · ${OBJ()==='balloon'?'balloon':'boulder'} closest to the ${TNAME[-w]} base`,TC[w]);endRound(w)}
   if(OBJ()!=='rock'&&OBJ()!=='balloon'){for(const k of[-1,1])baseHitT[k]=Math.max(0,baseHitT[k]-dt);objTick(dt)}else{
@@ -1962,7 +1976,7 @@ $id('goTut').addEventListener('click',startTut);$id('mvpPrev').addEventListener(
 function pmSettings(on){const p=$id('pauseMenu');for(const b of p.querySelectorAll('.pml>.mi'))b.hidden=on||(b.id==='pmRestart'&&!!room);$id('pmSetP').hidden=!on;$id('pmTitle').textContent=on?'Settings':(!room?'Game paused':'Menu');syncOpts();setTimeout(()=>(on?$id('pmSetP').querySelector('.opt'):$id('pmSet')).focus(),20)}
 function openPause(on){const el=$id('pauseMenu');if(!el)return;const solo=!room;el.hidden=!on;paused=on&&solo;for(const k in keys)keys[k]=0;
   if(on){pmSettings(false);$id('pmTitle').textContent=solo?'Game paused':'Menu';$id('pmRestart').hidden=!solo;$id('pmNote').textContent=solo?'Single player: the game pauses while the menu is open.':'Multiplayer: the game keeps running.';for(const b of el.querySelectorAll('.opt')){if(b.dataset.px)b.textContent=$id(b.dataset.px)?.textContent||''};setTimeout(()=>$id('pmResume').focus(),20)}}
-function exitGame(){if(RANKED==='solo'&&inGame&&me&&!winner&&!TUT&&!room&&ROUND_LEN-roundT>20){rkRoundDone=round;rkSolo(0,true);say('Ranked: quitting counts as a loss','#ff8a72')}if(RANKED){lsSet('tr_rkp','');rkOff()}TUT=null;PR.done=1;PR.live=false;chatOpen(false);CHAT.length=0;openPause(false);openPicker(false);inGame=false;me=null;clash=null;for(const k in keys)keys[k]=0;$id('touch').classList.remove('show');if(room)leaveRoom();$id('lobby').hidden=false;screen('start')}
+function exitGame(){if(RANKED==='solo'&&inGame&&me&&!winner&&!TUT&&!room&&ROUND_LEN-roundT>20){rkRoundDone=round;rkSolo(0,true);say('Ranked: quitting counts as a loss','#ff8a72')}if(RANKED){lsSet('tr_rkp','');rkOff()}TUT=null;try{statsClose()}catch(e){}PR.done=1;PR.live=false;chatOpen(false);CHAT.length=0;openPause(false);openPicker(false);inGame=false;me=null;clash=null;for(const k in keys)keys[k]=0;$id('touch').classList.remove('show');if(room)leaveRoom();$id('lobby').hidden=false;screen('start')}
 function restartGame(){openPause(false);if(room)return;winner=0;winT=0;round++;newRound()}
 addEventListener('keydown',e=>{if(e.code!=='KeyP'&&!(e.code==='Escape'&&!$id('pauseMenu').hidden))return;if(!inGame||e.target.tagName==='INPUT'||pickOpen)return;e.preventDefault();e.stopImmediatePropagation();openPause($id('pauseMenu').hidden)},true);
 let loopErrN=0,swapT=0,netSlow=0,mouseAtk=false,jpN=0,jpT=-9;let pickOpen=false;
@@ -1976,7 +1990,7 @@ function openPicker(on){pickOpen=on;const el=document.getElementById('rolePick')
 document.addEventListener('keydown',e=>{if(!pickOpen)return;const n=+e.key;if(e.key>='0'&&e.key<='9'){setMyRole(ROLE_ORDER[(n+9)%10]);e.preventDefault();e.stopImmediatePropagation()}else if(e.key==='Escape'){openPicker(false);e.preventDefault();e.stopImmediatePropagation()}},true);
 
 let updN=0,updT0=0;function update(dt){try{rkTrack(dt);rkClientTick()}catch(e){}if(SRV){updN++;const nw=performance.now();if(!updT0)updT0=nw;if(nw-updT0>=2000){window.__srvFps=Math.round(updN*1000/(nw-updT0));updN=0;updT0=nw}}
-  if(TUT)tutTick(dt);progTick(dt);dunWatch(dt);DFN=0;annTick(dt);mvpTick(dt);updMap(dt);advertise(dt);clashTick(dt);relicNotes();
+  if(TUT)tutTick(dt);progTick(dt);dunWatch(dt);DFN=0;annTick(dt);mvpTick(dt);statsTick();updMap(dt);advertise(dt);clashTick(dt);relicNotes();
   netRead(dt);
   if(inGame&&me){
     if(myPeer)me.id=myPeer;chargeTick(me,dt);if(me.w===8)bardTick(me,dt);bardRegen(me,dt);
@@ -3107,7 +3121,7 @@ function hud(){{const hide=inGame&&me&&!paused&&!pickOpen;if(cv.style.cursor!==(
   // banners
   c.textAlign='center';
   if(me&&me.dead){c.fillStyle='#000a';c.fillRect(0,VH/2-50,VW,100);c.fillStyle='#fff';c.font='700 34px '+PX;c.fillText(`Reviving in ${Math.ceil(me.rt)}`,VW/2,VH/2+4);c.font='500 16px '+PX;c.fillStyle='#ffd76a';c.fillText('Your enchant and ultimate are kept.',VW/2,VH/2+32)}
-  if(winner&&!(DUN&&DCUT&&(!DCUT.doneT||DCUT.t-DCUT.doneT<1.4))){c.fillStyle='#000c';c.fillRect(0,VH/2-70,VW,140);c.fillStyle=winner===2?'#fff':TC[winner];c.font='700 52px '+PX;c.fillText(winner===2?'Draw!':`${TNAME[winner]} team wins!`,VW/2,VH/2+8);c.fillStyle='#fff';c.font='500 17px '+PX;c.fillText(`New round in ${Math.ceil(winT)} seconds`,VW/2,VH/2+40);const LR=PROG.lastRound;if(LR&&Date.now()-LR.at<30000){const L=progLvFix();c.font='700 15px '+PX;c.fillStyle='#ffd24a';c.fillText(`+${LR.xp} XP  ·  Level ${L.l}  ·  ${LR.k} kills / ${LR.d} deaths`,VW/2,VH/2-44);const bw=260;c.fillStyle='#0008';c.fillRect(VW/2-bw/2,VH/2+52,bw,6);c.fillStyle='#f2b134';c.fillRect(VW/2-bw/2,VH/2+52,bw*(L.l>=50?1:L.x/L.n),6)}}
+  if(winner&&!(DUN&&DCUT&&(!DCUT.doneT||DCUT.t-DCUT.doneT<1.4))){c.fillStyle='#000c';c.fillRect(0,VH/2-70,VW,140);c.fillStyle=winner===2?'#fff':TC[winner];c.font='700 52px '+PX;c.fillText(winner===2?'Draw!':`${TNAME[winner]} team wins!`,VW/2,VH/2+8);c.fillStyle='#fff';c.font='500 17px '+PX;c.fillText(statsHold()?'Match statistics coming up…':`New round in ${Math.ceil(winT)} seconds`,VW/2,VH/2+40);const LR=PROG.lastRound;if(LR&&Date.now()-LR.at<30000){const L=progLvFix();c.font='700 15px '+PX;c.fillStyle='#ffd24a';c.fillText(`+${LR.xp} XP  ·  Level ${L.l}  ·  ${LR.k} kills / ${LR.d} deaths`,VW/2,VH/2-44);const bw=260;c.fillStyle='#0008';c.fillRect(VW/2-bw/2,VH/2+52,bw,6);c.fillStyle='#f2b134';c.fillRect(VW/2-bw/2,VH/2+52,bw*(L.l>=50?1:L.x/L.n),6)}}
   else if(banner){c.globalAlpha=Math.min(1,banner.t*2);c.fillStyle='#000a';c.font='700 24px '+PX;const w=c.measureText(banner.text).width;c.beginPath();c.roundRect(VW/2-w/2-20,104,w+40,44,10);c.fill();c.fillStyle='#fff';c.fillText(banner.text,VW/2,134);c.globalAlpha=1}
 }
 
@@ -3267,7 +3281,7 @@ async function rkSolo(res,quiet){if(!ACC.sb||!ACC.prof)return;try{const{data,err
     else if(!quiet&&inGame)say('Ranked: this round was too short to count','#cfc6e0')}catch(e){if(!quiet&&inGame)say('Ranked result could not be saved','#ff8a72')}}
 function rkRound(t){if(TUT)return;
   if(SRV&&SRV.startsWith('rk')){if(rkRoundDone===round)return;rkRoundDone=round;const out=[];for(const[id,p]of RKP)if(p.s>=60)out.push({id,t:p.t,left:!remote.has(id)});RKP.clear();(window.__rkOut=window.__rkOut||[]).push({winner:t,players:out});return}
-  if(RANKED==='solo'&&!room&&me&&inGame){if(rkRoundDone===round)return;rkRoundDone=round;lsSet('tr_rkp','');rkSolo(t===2?2:t===me.t?1:0);setTimeout(()=>{if(RANKED==='solo'&&inGame&&ACC.user)lsSet('tr_rkp',ACC.user.id)},(winT||15)*1000+500)}}
+  if(RANKED==='solo'&&!room&&me&&inGame){if(rkRoundDone===round)return;rkRoundDone=round;lsSet('tr_rkp','');rkSolo(t===2?2:t===me.t?1:0);setTimeout(()=>{if(RANKED==='solo'&&inGame&&ACC.user&&!winner)lsSet('tr_rkp',ACC.user.id)},(winT||15)*1000+500)}}
 // ---- ranked multi (host side: who played how long) ----
 const RKP=new Map();
 function rkTrack(dt){if(!(SRV&&SRV.startsWith('rk'))||winner)return;for(const[id,r]of remote){if(!r||r.t==null)continue;const p=RKP.get(id)||{t:r.t,s:0};p.t=r.t;p.s+=dt;RKP.set(id,p)}}
@@ -3316,7 +3330,7 @@ setTimeout(()=>{for(const b of roleBtns)portrait(b.querySelector('.pt'),+b.datas
  user:["...####...","..######..","..######..","...####...","..........",".########.","##########","##########","##########",".........."],
  board:["..........","....##....","....##....","....##..##","##..##..##","##..##..##","##..##..##","##..##..##","##########",".........."]};
  const sv=k=>{let r='';I[k].forEach((row,y)=>{for(let x=0;x<row.length;x++)if(row[x]==='#')r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="currentColor"/>`});return`<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
- const M={goSolo:'sword',goRank:'crown',goTut:'book',goMulti:'flag',goOpt:'gear',goHelp:'scroll',goCred:'star',goProf:'trophy',goRankS:'sword',goRankM:'flag',goBoard:'board',goAcct:'user'};
+ const M={goSolo:'sword',goRank:'crown',goTut:'book',goMulti:'flag',goOpt:'gear',goHelp:'scroll',goCred:'star',goProf:'trophy',stNext:'sword',stExit:'flag',goRankS:'sword',goRankM:'flag',goBoard:'board',goAcct:'user'};
  for(const[id,k]of Object.entries(M)){const b=document.getElementById(id);if(b&&!b.querySelector('.med')){const m=document.createElement('i');m.className='med';m.innerHTML=sv(k);b.prepend(m)}}
  for(const b of document.querySelectorAll('.mi'))if(!b.querySelector('.med')){const m=document.createElement('i');m.className='med';m.innerHTML=sv('star');b.prepend(m)}})();
 // ---------- progression: profile, stats, achievements, cosmetics, seasons ----------
@@ -3414,6 +3428,28 @@ function profRender(){const box=$id('profBody');if(!box)return;const L=progLvFix
   box.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{PROG.eq[b.dataset.cs]=b.dataset.cv;progSave(true);profRender();sfx('capture',true)})}
 function rkTierHtml(m){const t=rkTier(m|0);return`<span style="color:${RK_COL[t.i]}">${t.n}${t.i<7?' '+t.s:''}</span>`}
 $id('goProf').addEventListener('click',()=>{achCheck();profRender();screen('prof')});
+
+// ---------- end-of-round statistics ----------
+let STATS=0,STNEXT=0;
+function statsHold(){return !SRV&&host&&inGame&&me&&!TUT&&!STNEXT}
+function statsTick(){const want=inGame&&me&&winner&&!TUT&&mvpWin&&mvpWait<=0&&!MVP;
+  if(want&&!STATS){STATS=1;statsRender();$id('statsBox').hidden=false}
+  else if(STATS&&!winner)statsClose()}
+function statsClose(){STATS=0;STNEXT=0;$id('statsBox').hidden=true}
+function statsNext(){if(!host||SRV)return;if(RANKED==='solo'&&ACC.user)lsSet('tr_rkp',ACC.user.id);STNEXT=1;winT=Math.min(winT,.05);$id('statsBox').hidden=true}
+function statsRender(){const box=$id('statsBody');if(!box)return;const res=winner===2?'DRAW':winner===me.t?'VICTORY':'DEFEAT',rc=winner===2?'#e8e0ff':winner===me.t?'#7dff9a':'#ff7a7a';
+  const ents=allEnts().filter(e=>!e.boss&&e.name),best=ents.reduce((a,b)=>!a||mvpScore(b)>mvpScore(a)?b:a,null);
+  const rl=e=>{const n=(WN[e.w]||['?'])[Math.min(3,e.lv|0)]||'?';return n.split(' · ')[0]};
+  const row=e=>`<tr class="${e===me?'me':''}"><td>${e===best?'<i class="mvp">MVP</i>':''}${escH(String(e.name).slice(0,14))}</td><td>${escH(rl(e))}</td><td>${e.kills|0}</td><td>${e.deaths|0}</td><td>${Math.round(e.dmgD||0)}</td></tr>`;
+  const team=t=>{const L=ents.filter(e=>e.t===t).sort((a,b)=>mvpScore(b)-mvpScore(a));const k=L.reduce((s,e)=>s+(e.kills|0),0);return`<div class="st-team" style="--tc:${TC[t]}"><h4>${TNAME[t]} team${winner===t?' · WIN':''}<span>${k} kills</span></h4><table><tr><th>Player</th><th>Role</th><th>K</th><th>D</th><th>DMG</th></tr>${L.map(row).join('')}</table></div>`};
+  const LR=PROG.lastRound&&Date.now()-PROG.lastRound.at<60000?PROG.lastRound:null,L=progLvFix();
+  let rk='';if(RANKED==='solo'&&ACC.prof)rk=`<div class="st-rk">Ranked Solo · ${rkMedal(ACC.prof.mmr_solo)} <b>${ACC.prof.mmr_solo|0} MMR</b></div>`;else if(RANKED&&ACC.prof)rk=`<div class="st-rk">Ranked Multiplayer · ${rkMedal(ACC.prof.mmr_multi)} <b>${ACC.prof.mmr_multi|0} MMR</b></div>`;
+  box.innerHTML=`<div class="st-res" style="color:${rc}">${res}</div><div class="st-sub">${escH(MAPS[curMap]?MAPS[curMap].name:'')} · Round ${round+1}</div>
+   <div class="st-me"><div><small>YOU</small><b>${escH(rl(me))}</b></div><div><small>KILLS</small><b>${me.kills|0}</b></div><div><small>DEATHS</small><b>${me.deaths|0}</b></div><div><small>DAMAGE</small><b>${Math.round(me.dmgD||0)}</b></div><div><small>XP</small><b>${LR?'+'+LR.xp:'–'}</b></div><div><small>LEVEL</small><b>${L.l}</b><span class="st-xp"><i style="width:${L.l>=50?100:Math.round(L.x/L.n*100)}%"></i></span></div></div>${rk}
+   <div class="st-teams">${team(-1)}${team(1)}</div>`;
+  const nb=$id('stNext');const canNext=host&&!SRV;nb.disabled=!canNext;nb.querySelector('b').textContent=canNext?(RANKED==='solo'?'Next Ranked Match':'Next Round'):'Waiting for host…';nb.querySelector('span').textContent=canNext?'Play again':'The host starts the next round'}
+$id('stNext').addEventListener('click',statsNext);$id('stExit').addEventListener('click',()=>{statsClose();exitGame()});
+addEventListener('keydown',e=>{if(STATS&&e.code==='Enter'&&!e.repeat&&e.target.tagName!=='INPUT'){e.preventDefault();statsNext()}});
 
 requestAnimationFrame(loop);
 window.claude?.hot?.snapshot?.(()=>({nick:nick.value}));
