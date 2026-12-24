@@ -120,6 +120,7 @@ claude-header{display:flex;align-items:center;gap:14px;padding:10px max(16px,cal
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
 .opt{background:#120d22;border:1px solid var(--line);border-radius:4px;color:var(--ink);padding:12px;min-height:48px;font:600 16px "Chakra Petch"}
 .opt:hover{border-color:var(--gold)}
+.aico{vertical-align:-3px;margin-right:8px;color:#f2b134}.aico.off{color:#8a7fae}
 .help{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:6px 14px;text-align:left}
 .help div{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:14px}
 .help b{color:var(--ink);background:#2a2147;border:1px solid var(--line);border-radius:4px;padding:2px 8px;font:600 13px "Chakra Petch";white-space:nowrap}
@@ -1569,7 +1570,11 @@ function netSend(dt){
 
 // ---------- input ----------
 const keys={},tap={};
-{const sb=document.getElementById('sfxBtn'),mb=document.getElementById('musBtn'),st=()=>{sb.textContent='Sound: '+(AU.on?'on':'off');mb.textContent='Music: '+(AU.musOn?'on':'off')};st();
+const AICO=(()=>{const sv=(r,off)=>`<svg class="aico${off?' off':''}" viewBox="0 0 16 16" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`,q=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f||'currentColor'}"/>`,r=(x,y,w,h)=>q(x,y,w,h,'#ff6b6b'),X=r(11,5,1,1)+r(12,6,1,1)+r(13,7,1,1)+r(14,8,1,1)+r(13,9,1,1)+r(12,10,1,1)+r(11,11,1,1)+r(14,5,1,1)+r(13,6,1,1)+r(12,7,1,1)+r(12,9,1,1)+r(13,10,1,1)+r(14,11,1,1)+r(11,8,1,1);
+  const spk=q(1,6,3,4)+q(4,5,1,6)+q(5,4,1,8)+q(6,3,1,10)+q(7,2,1,12);
+  return{snd:on=>sv(spk+(on?q(9,6,1,4)+q(10,5,1,1)+q(10,10,1,1)+q(11,3,1,1)+q(12,4,1,2)+q(13,6,1,4)+q(12,10,1,2)+q(11,12,1,1):X),!on),
+    mus:on=>sv(q(5,2,1,1)+q(6,2,8,2)+q(12,4,2,7)+q(5,3,2,8)+q(2,10,4,3)+q(3,13,2,1)+q(10,10,4,3)+q(11,13,2,1)+(on?'':[...Array(14)].map((_,k)=>r(k+1,k+1,2,1)).join('')),!on)}})();
+{const sb=document.getElementById('sfxBtn'),mb=document.getElementById('musBtn'),st=()=>{sb.innerHTML=AICO.snd(AU.on)+'Sound: '+(AU.on?'on':'off');mb.innerHTML=AICO.mus(AU.musOn)+'Music: '+(AU.musOn?'on':'off');try{syncOpts()}catch(e){}};st();
   sb.addEventListener('click',()=>{audioInit();AU.on=!AU.on;try{localStorage.setItem('tr_sfx',AU.on?'1':'0')}catch(e){}st()});
   mb.addEventListener('click',()=>{audioInit();AU.musOn=!AU.musOn;try{localStorage.setItem('tr_mus',AU.musOn?'1':'0')}catch(e){}if(AU.mus){if(AU.musOn)AU.mus.play().catch(()=>{});else AU.mus.pause()}st()})}{const ab=document.getElementById('annBtn');const at=()=>ab.textContent='Announcer: '+(ANN_ON?'on':'off');at();ab.addEventListener('click',()=>{ANN_ON=!ANN_ON;lsSet('tr_ann',ANN_ON?'1':'0');if(!ANN_ON)AQ.length=0;at()})}setTimeout(()=>{const bb=document.getElementById('blurBtn');const bt=()=>bb.textContent='Blur: '+(BLUR_ON?'on':'off');bt();bb.addEventListener('click',()=>{BLUR_ON=!BLUR_ON;lsSet('tr_blur',BLUR_ON?'1':'0');try{buildBG2()}catch(e){}bt()})},0);{const gb=document.getElementById('glowBtn');const gt=()=>gb.textContent='Glow: '+(GLOW_ON?'on':'off');gt();gb.addEventListener('click',()=>{GLOW_ON=!GLOW_ON;try{localStorage.setItem('tr_glow',GLOW_ON?'1':'0')}catch(e){}gt()})}const shakeBtn=document.getElementById('shakeBtn');const setShakeTxt=()=>shakeBtn.textContent='Screen shake: '+(shakeOn?'on':'off');setShakeTxt();shakeBtn.addEventListener('click',()=>{shakeOn=!shakeOn;shake=0;try{localStorage.setItem('tr_shake',shakeOn?'1':'0')}catch(e){}setShakeTxt()});const boxBtn=document.getElementById('boxBtn');boxBtn.addEventListener('click',()=>{showBox=!showBox;boxBtn.textContent='Hitbox: '+(showBox?'on':'off')});const KM_BASE={Tab:'board',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyW:'jump',ArrowUp:'jump',KeyS:'down',ArrowDown:'down',KeyJ:'atk',KeyQ:'swap',KeyH:'box',KeyG:'drop'};
 const KM_SCHEMES={mouse:{Space:'parry',KeyR:'ult'},keyboard:{Space:'jump',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',KeyL:'parry',KeyU:'ult'}};
@@ -1626,7 +1631,7 @@ const $id=i=>document.getElementById(i);
 function screen(n){const L=$id('lobby');L.dataset.s=n;for(const[k,id]of[['start','start'],['mp','mpMenu'],['setup','setup'],['opt','optPanel'],['help','helpPanel'],['acct','acctPanel'],['board','boardPanel'],['rank','rankPanel']]){const el=$id(id);const on=n===k;if(on&&el.hidden){el.style.animation='none';el.offsetWidth;el.style.animation=''}el.hidden=!on}
   $id('maps').closest('.srow').hidden=!!roomCode&&!isRoomHost||typeof RANKED!=='undefined'&&!!RANKED;if(n==='mp'){baseRoom?.wake?.();renderRooms()}if(n==='opt')syncOpts();
   const f=$id({start:'start',mp:'mpMenu',setup:'setup',opt:'optPanel',help:'helpPanel',acct:'acctPanel',board:'boardPanel',rank:'rankPanel'}[n]).querySelector('.mi,.role.on,.opt');if(f&&!('ontouchstart'in window))setTimeout(()=>f.focus({preventScroll:true}),30)}
-function syncOpts(){for(const b of document.querySelectorAll('.opt')){if(!b.dataset.px)continue;const o=$id(b.dataset.px);b.textContent=o?o.textContent:''}}
+function syncOpts(){for(const b of document.querySelectorAll('.opt')){if(!b.dataset.px)continue;const o=$id(b.dataset.px);if(o&&o.querySelector('svg'))b.innerHTML=o.innerHTML;else b.textContent=o?o.textContent:''}}
 for(const b of document.querySelectorAll('.opt'))b.addEventListener('click',()=>{$id(b.dataset.px)?.click();syncOpts()});
 for(const b of document.querySelectorAll('[data-back]'))b.addEventListener('click',()=>{screen(b.dataset.back||'start');if(b.dataset.back==='rank')accRender()});
 $id('goOpt').addEventListener('click',()=>screen('opt'));$id('pmResume').addEventListener('click',()=>openPause(false));$id('pmSet').addEventListener('click',()=>pmSettings(true));$id('pmSetBack').addEventListener('click',()=>pmSettings(false));$id('pmRestart').addEventListener('click',restartGame);$id('pmExit').addEventListener('click',exitGame);$id('goHelp').addEventListener('click',()=>screen('help'));
