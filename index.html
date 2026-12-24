@@ -257,17 +257,17 @@ claude-header{display:flex;align-items:center;gap:14px;padding:10px max(16px,cal
 @media (max-width:640px){.pf-grid{grid-template-columns:repeat(2,1fr)}.pf-ach{grid-template-columns:1fr}.pf-sbox{grid-template-columns:1fr}.pf-head{grid-template-columns:auto 1fr}.pf-sea{grid-column:1/-1;text-align:left}}
 /* ===== end of round stats ===== */
 .rpk.st{width:min(880px,96%);padding:14px 18px 12px}
-.st-res{font:700 clamp(30px,5cqw,52px) "Chakra Petch";letter-spacing:.12em;text-shadow:0 3px 0 #0008}.st-sub{color:#bfb6da;font-size:13px;margin-bottom:10px}
+.st-res{font:700 clamp(26px,4cqw,42px) "Chakra Petch";line-height:1.1;letter-spacing:.12em;text-shadow:0 3px 0 #0008}.st-sub{color:#bfb6da;font-size:13px;margin-bottom:10px}
 .st-me{display:grid;grid-template-columns:1.4fr repeat(5,1fr);gap:6px;margin-bottom:8px}.st-me>div{background:#1c1730;border:2px solid #14101f;border-radius:6px;padding:6px 8px;box-shadow:inset 0 1px 0 #4a4266;text-align:left}
 .st-me small{display:block;color:#bfb6da;font-size:10.5px;letter-spacing:.12em}.st-me b{font:700 18px "Chakra Petch";color:#fff}.st-xp{display:block;height:5px;background:#120d22;border-radius:3px;margin-top:3px;overflow:hidden}.st-xp i{display:block;height:100%;background:#f2b134}
 .st-rk{margin:4px 0 8px;color:#efe8ff;font-size:14px;display:flex;gap:8px;align-items:center;justify-content:center}
 .st-teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}.st-team{background:#120d22;border:2px solid #14101f;border-top:3px solid var(--tc);border-radius:6px;padding:6px 8px}
 .st-team h4{font:700 13px "Chakra Petch";color:var(--tc);letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between;margin:2px 2px 4px}.st-team h4 span{color:#bfb6da}
-.st-team table{width:100%;border-collapse:collapse;font-size:12.5px}.st-team th{color:#8a82aa;font-weight:600;text-align:left;padding:2px 4px;font-size:11px}.st-team td{padding:3px 4px;color:#e8e0ff;border-top:1px solid #ffffff0d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.st-team table{width:100%;border-collapse:collapse;font-size:12.5px}.st-team th{color:#8a82aa;font-weight:600;text-align:left;padding:2px 4px;font-size:11px}.st-team td{padding:2px 4px;color:#e8e0ff;border-top:1px solid #ffffff0d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
 .st-team td:nth-child(n+3),.st-team th:nth-child(n+3){text-align:right}.st-team tr.me td{color:#ffd76a;font-weight:700}
 .mvp{font-style:normal;font:700 9.5px "Chakra Petch";background:#f2b134;color:#3a1d08;border-radius:3px;padding:1px 4px;margin-right:5px;vertical-align:1px}
-.st-btns{display:flex;gap:10px;margin-top:12px}.st-btns .mi{flex:1}.st-btns .mi:disabled{opacity:.6;cursor:default}
-@media (max-width:700px){.st-me{grid-template-columns:repeat(3,1fr)}.st-teams{grid-template-columns:1fr}}
+#stGraph{display:block;width:100%;height:auto;align-self:center}#stGraph[hidden]{display:none}.st-top{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;align-items:center;margin-bottom:8px}.st-top:has(#stGraph[hidden]){grid-template-columns:1fr}.st-top .st-me{grid-template-columns:repeat(3,1fr);margin:0}.st-top .st-rk{grid-column:1/-1;margin:0;justify-content:flex-start;font-size:12.5px}.st-btns{display:flex;gap:10px;margin-top:10px}.st-btns .mi{flex:1;min-height:46px;padding-top:.6cqh;padding-bottom:.6cqh}.st-btns .mi:disabled{opacity:.6;cursor:default}
+@media (max-width:700px){.st-top{grid-template-columns:1fr}.st-teams{grid-template-columns:1fr}}
 </style>
 <section class="stage">
   <div class="frame" id="frame">
@@ -1883,7 +1883,7 @@ function drawChat(){const open=!$id('chatBox').hidden;const L=CHAT.filter(m=>ope
     c.fillStyle='#7fb2ff';c.strokeText(tag,x,y);c.fillText(tag,x,y);let w=c.measureText(tag).width;c.fillStyle=m.mine?'#ffd76a':TC[m.t];c.strokeText(nm,x+w,y);c.fillText(nm,x+w,y);w+=c.measureText(nm).width;c.fillStyle='#f3ecdf';c.strokeText(m.text,x+w,y);c.fillText(m.text,x+w,y);y+=lh}
   c.restore()}
 // ---------- MVP showcase (10 s after a round ends) ----------
-let MVP=null,mvpWin=0,mvpWait=0;const MVP_LEN=10,MVP_DELAY=3.5;
+let MVP=null,mvpWin=0,mvpWait=0;const MVP_LEN=5.5,MVP_DELAY=2.2;
 function mvpScore(e){return (e.kills||0)*150+(e.dmgD||0)-(e.deaths||0)*40}
 function mvpPick(w){const L=allEnts().filter(e=>!e.boss&&(w===2||!w||e.t===w));if(!L.length)return null;return L.reduce((a,b)=>mvpScore(b)>mvpScore(a)?b:a)}
 function mvpStart(w){const e=mvpPick(w);if(!e){MVP=null;return}
@@ -3437,6 +3437,8 @@ function statsTick(){const want=inGame&&me&&winner&&!TUT&&mvpWin&&mvpWait<=0&&!M
   else if(STATS&&!winner)statsClose()}
 function statsClose(){STATS=0;STNEXT=0;$id('statsBox').hidden=true}
 function statsNext(){if(PREVIEW){statsClose();exitGame();return}if(!host||SRV)return;if(RANKED==='solo'&&ACC.user)lsSet('tr_rkp',ACC.user.id);STNEXT=1;winT=Math.min(winT,.05);$id('statsBox').hidden=true}
+function statsGraph(){const cv=$id('stGraph');if(!cv)return;if(!ANW||!AN.hist||AN.hist.length<2){cv.hidden=true;return}cv.hidden=false;const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
+  const W=620,X=(VW-W)/2,Y=VH-240,oc=c,oa=AN_ON,om=MVP;try{c=g;g.scale(2,2);g.translate(-(X-14),-(Y-30));AN_ON=true;MVP=null;anGraph()}catch(e){}finally{c=oc;AN_ON=oa;MVP=om}}
 function statsRender(){const box=$id('statsBody');if(!box)return;const res=winner===2?'DRAW':winner===me.t?'VICTORY':'DEFEAT',rc=winner===2?'#e8e0ff':winner===me.t?'#7dff9a':'#ff7a7a';
   const ents=allEnts().filter(e=>!e.boss&&e.name),best=ents.reduce((a,b)=>!a||mvpScore(b)>mvpScore(a)?b:a,null);
   const rl=e=>{const n=(WN[e.w]||['?'])[Math.min(3,e.lv|0)]||'?';return n.split(' · ')[0]};
@@ -3445,12 +3447,12 @@ function statsRender(){const box=$id('statsBody');if(!box)return;const res=winne
   const LR=PROG.lastRound&&Date.now()-PROG.lastRound.at<60000?PROG.lastRound:null,L=progLvFix();
   let rk='';if(RANKED==='solo'&&ACC.prof)rk=`<div class="st-rk">Ranked Solo · ${rkMedal(ACC.prof.mmr_solo)} <b>${ACC.prof.mmr_solo|0} MMR</b></div>`;else if(RANKED&&ACC.prof)rk=`<div class="st-rk">Ranked Multiplayer · ${rkMedal(ACC.prof.mmr_multi)} <b>${ACC.prof.mmr_multi|0} MMR</b></div>`;
   box.innerHTML=`<div class="st-res" style="color:${rc}">${res}</div><div class="st-sub">${escH(MAPS[curMap]?MAPS[curMap].name:'')} · Round ${round+1}</div>
-   <div class="st-me"><div><small>YOU</small><b>${escH(rl(me))}</b></div><div><small>KILLS</small><b>${me.kills|0}</b></div><div><small>DEATHS</small><b>${me.deaths|0}</b></div><div><small>DAMAGE</small><b>${Math.round(me.dmgD||0)}</b></div><div><small>XP</small><b>${LR?'+'+LR.xp:'–'}</b></div><div><small>LEVEL</small><b>${L.l}</b><span class="st-xp"><i style="width:${L.l>=50?100:Math.round(L.x/L.n*100)}%"></i></span></div></div>${rk}
-   <div class="st-teams">${team(-1)}${team(1)}</div>`;
+   <div class="st-top"><div class="st-me"><div><small>YOU</small><b>${escH(rl(me))}</b></div><div><small>KILLS</small><b>${me.kills|0}</b></div><div><small>DEATHS</small><b>${me.deaths|0}</b></div><div><small>DAMAGE</small><b>${Math.round(me.dmgD||0)}</b></div><div><small>XP</small><b>${LR?'+'+LR.xp:'–'}</b></div><div><small>LEVEL</small><b>${L.l}</b><span class="st-xp"><i style="width:${L.l>=50?100:Math.round(L.x/L.n*100)}%"></i></span></div>${rk}</div><canvas id="stGraph" width="1296" height="456"></canvas></div>
+   <div class="st-teams">${team(-1)}${team(1)}</div>`;statsGraph();
   const nb=$id('stNext');const canNext=host&&!SRV;nb.disabled=!canNext;nb.querySelector('b').textContent=PREVIEW?'Close preview':canNext?(RANKED==='solo'?'Next Ranked Match':'Next Round'):'Waiting for host…';nb.querySelector('span').textContent=PREVIEW?'Back to the menu':canNext?'Play again':'The host starts the next round'}
 function afterPreview(){audioInit();if(room)leaveRoom();rkOff();bots=[];arrows=[];orbs=[];const mi=Math.floor(Math.random()*MAPS.length);loadMap(mi);const mm=mapMode;mapMode=-1;newRound();mapMode=mm;
   me=mk(myPeer||'me',-1,(nick.value.trim()||lsGet('tr_nick')||'You').slice(0,14),0);me.w=role;respawn(me);balanceBots();inGame=true;$id('lobby').hidden=true;PREVIEW=1;PR.live=false;PR.done=0;PR.t0=T;
-  for(const e of allEnts()){e.kills=Math.floor(Math.random()*6);e.deaths=Math.floor(Math.random()*5);e.dmgD=Math.round(rnd(100,1400))}me.kills=7;me.deaths=2;me.dmgD=1650;endRound(me.t)}
+  for(const e of allEnts()){e.kills=Math.floor(Math.random()*6);e.deaths=Math.floor(Math.random()*5);e.dmgD=Math.round(rnd(100,1400))}me.kills=7;me.deaths=2;me.dmgD=1650;{let p=.5;AN.round=round;AN.hist=[];for(let t=0;t<=420;t+=3){p=clamp(p+rnd(-.05,.058)+(t>300?.012:0),.08,.92);AN.hist.push([t,p])}AN.mom=[{t:96,dp:-.22,tx:'Red took the Core Point'},{t:243,dp:.25,tx:'Blue won a 4v2 fight'},{t:381,dp:.2,tx:'Boulder hit the Red base'}]}endRound(me.t)}
 $id('prevAG').addEventListener('click',afterPreview);
 $id('stNext').addEventListener('click',statsNext);$id('stExit').addEventListener('click',()=>{statsClose();exitGame()});
 addEventListener('keydown',e=>{if(STATS&&e.code==='Enter'&&!e.repeat&&e.target.tagName!=='INPUT'){e.preventDefault();statsNext()}});
