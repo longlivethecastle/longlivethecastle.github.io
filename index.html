@@ -272,7 +272,7 @@ claude-header{display:flex;align-items:center;gap:14px;padding:10px max(16px,cal
 .lobby>*{zoom:var(--uiz,1)}.rpick>.rpk{zoom:var(--uiz,1)}.lobby{overflow:auto}
 .mpad{display:none}
 #frame.mobplay{position:fixed;inset:0;z-index:50;width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto;border:0;border-radius:0;background:#07050f}
-#frame.mobplay #cv{position:absolute;top:0;bottom:0;left:var(--pw,130px);right:var(--pw,130px);width:auto;height:100%;object-fit:contain}
+#frame.mobplay #cv{position:absolute;top:0;left:var(--pw,130px);width:calc(100% - 2 * var(--pw,130px))!important;height:100%!important;max-width:none;object-fit:contain!important}
 #frame.mobplay .touch{display:none!important}
 #frame.mobplay .mpad{display:block;position:absolute;top:0;bottom:0;width:var(--pw,130px);background:linear-gradient(90deg,#1a1430,#120d22);z-index:4;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #frame.mobplay #mpadL{left:0;border-right:2px solid #2c2448;box-shadow:inset -6px 0 12px #0006}
@@ -286,7 +286,7 @@ claude-header{display:flex;align-items:center;gap:14px;padding:10px max(16px,cal
 .mpad .stk .knob{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:radial-gradient(circle at 40% 30%,#6a628c,#3a3058);border:2px solid #14101f;box-shadow:0 3px 6px #0008;display:grid;place-items:center;pointer-events:none}
 .mpad .stk.aim .knob{background:radial-gradient(circle at 40% 30%,#ffe9a0,#c98a1e);color:#3a1d08;border-color:#3a1d08}
 .mpad .stk.atk .knob{background:radial-gradient(circle at 40% 30%,#ff9a8a,#b8323a)}
-.mpad .lbl{position:absolute;left:0;right:0;text-align:center;font:600 9px "Chakra Petch",Rubik,sans-serif;color:#cfc6e6;letter-spacing:.06em;text-transform:uppercase;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpad .mzone{position:absolute;z-index:0;touch-action:none}.mpad .stk{pointer-events:none}.mpad #mbSkill,.mpad #mbUlt{pointer-events:auto}.mpad .mb{z-index:2}.mpad .lbl{position:absolute;left:0;right:0;text-align:center;font:600 9px "Chakra Petch",Rubik,sans-serif;color:#cfc6e6;letter-spacing:.06em;text-transform:uppercase;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mpad .cd{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(#000a var(--c,0turn),transparent 0)}
 .mpad .cdn{position:absolute;inset:0;display:grid;place-items:center;font:700 14px "Chakra Petch";color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
 #rotateMsg{display:none;position:fixed;inset:0;z-index:60;background:#0b0816;color:#f3ecdf;place-items:center;text-align:center;font:600 18px "Chakra Petch",Rubik,sans-serif;padding:24px}
@@ -3494,12 +3494,16 @@ function mobAimTick(){if(!MOB.on||!me)return;const A=MOB.atk;
   if(MOB.cast&&MOB.cast.st){const s=MOB.cast.st;if(s.mag>.25)mobSetAim(s.dx,s.dy,MOB.cast.area?140+s.mag*560:400);else mobAuto(MOB.cast.area?700:900);return}
   if(A&&A.down){if(A.mag>.25)mobSetAim(A.dx,A.dy,300);else mobAuto(700);keys.atk=1;return}
   if(MOB.aimT>0){MOB.aimT-=1/60;return}AIM.ok=false;MOB.pt=null}
-function mkStick(el,{onMove,onUp,onDown}){const st={el,down:false,dx:0,dy:0,mag:0,max:0,id:null};const kn=el.querySelector('.knob');
-  const upd=e=>{const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=r.width/2;let dx=(e.clientX-cx)/R,dy=(e.clientY-cy)/R;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}st.mag=Math.min(1,m);st.dx=m?dx/Math.max(m,1e-6)*(m>1?1:1):0;st.dy=m?dy/Math.max(m,1e-6):0;if(m<1e-6){st.dx=st.dy=0}st.max=Math.max(st.max,st.mag);kn.style.transform=`translate(${dx*R*.62}px,${dy*R*.62}px)`;onMove&&onMove(st)};
-  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();st.down=true;st.id=e.pointerId;st.max=0;try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('on');onDown&&onDown(st);upd(e)});
-  el.addEventListener('pointermove',e=>{if(st.down&&e.pointerId===st.id){e.preventDefault();upd(e)}});
-  const end=e=>{if(!st.down||(e&&e.pointerId!==st.id))return;st.down=false;el.classList.remove('on');kn.style.transform='';onUp&&onUp(st);st.dx=st.dy=st.mag=0;onMove&&onMove(st)};
-  for(const ev of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,end);return st}
+function mkStick(el,{onMove,onUp,onDown,zone}){const st={el,down:false,dx:0,dy:0,mag:0,max:0,id:null};const kn=el.querySelector('.knob');const Z=zone||el;let ox=0,oy=0,home=null;
+  const R_=()=>el.getBoundingClientRect().width/2;
+  const place=(cx,cy)=>{if(!zone)return;const pr=el.offsetParent.getBoundingClientRect(),R=R_();const x=clamp(cx-pr.left,R,pr.width-R),y=clamp(cy-pr.top,R,pr.height-R);el.style.left=(x-R)+'px';el.style.top=(y-R)+'px'};
+  const upd=e=>{const R=R_();let dx=e.clientX-ox,dy=e.clientY-oy;let m=Math.hypot(dx,dy);if(m>R){const k=(m-R)/m;ox+=dx*k;oy+=dy*k;dx=e.clientX-ox;dy=e.clientY-oy;m=R;place(ox,oy)}
+    st.mag=Math.min(1,m/R);st.dx=m>0.5?dx/m:0;st.dy=m>0.5?dy/m:0;st.max=Math.max(st.max,st.mag);kn.style.transform=`translate(${st.dx*st.mag*R*.8}px,${st.dy*st.mag*R*.8}px)`;onMove&&onMove(st)};
+  Z.addEventListener('pointerdown',e=>{if(st.down)return;e.preventDefault();e.stopPropagation();st.down=true;st.id=e.pointerId;st.max=0;try{Z.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('on');
+    if(zone){home={l:el.style.left,t:el.style.top};ox=e.clientX;oy=e.clientY;place(ox,oy)}else{const r=el.getBoundingClientRect();ox=r.left+r.width/2;oy=r.top+r.height/2}onDown&&onDown(st);upd(e)});
+  Z.addEventListener('pointermove',e=>{if(st.down&&e.pointerId===st.id){e.preventDefault();upd(e)}});
+  const end=e=>{if(!st.down||(e&&e.pointerId!==st.id))return;st.down=false;el.classList.remove('on');kn.style.transform='';if(home){el.style.left=home.l;el.style.top=home.t;home=null}onUp&&onUp(st);st.dx=st.dy=st.mag=0;onMove&&onMove(st)};
+  for(const ev of['pointerup','pointercancel','lostpointercapture'])Z.addEventListener(ev,end);return st}
 function mkBtn(el,down,up){el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();el.classList.add('on');try{el.setPointerCapture(e.pointerId)}catch(_){}down&&down()});for(const ev of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>{if(!el.classList.contains('on'))return;el.classList.remove('on');up&&up()})}
 function mobCast(kind,st){if(!me||me.dead||winner||paused)return;const area=kind==='skill'?SKILL_AREA.has(me.w):ULT_AREA.has(me.w);
   if(st&&st.max>.35&&st.mag<.2){floater(me.x,me.y-120,'Cancelled','#cfc6e0');return}
@@ -3513,23 +3517,24 @@ function mobLayout(){const fr=$id('frame');if(!fr)return;const W=innerWidth,H=in
   const big=Math.min(pw*.86,H*.34),mid=Math.min(pw*.6,H*.21),btn=Math.min(pw*.4,H*.15),sm=Math.min(pw*.3,34);
   // left: menu row, parry, dash/jump, move stick
   place($id('mbMenu'),pw*.27,sm*.75,sm);place($id('mbPick'),pw*.5,sm*.75,sm);place($id('mbDrop'),pw*.73,sm*.75,sm);
-  place($id('mbParry'),pw*.5,H*.3,btn);place($id('mbDash'),pw*.27,H*.47,btn);place($id('mbJump'),pw*.73,H*.47,btn*1.1);
-  place($id('stMove'),pw*.5,H-big*.62,big);
+  place($id('stMove'),pw*.5,H-big*.62,big);{const z=$id('zMove');if(z){z.style.left='0';z.style.width=pw+'px';z.style.top=Math.round(H*.25)+'px';z.style.height=Math.round(H*.75)+'px'}}
   // right: ult, skill, attack
-  place($id('mbUlt'),pw*.5,H*.14+mid*.15,mid);place($id('mbSkill'),pw*.5,H*.38+mid*.05,mid);place($id('stAtk'),pw*.5,H-big*.62,big);
-  for(const[id,d]of[['mbUlt',mid],['mbSkill',mid]]){const el=$id(id);const lb=el&&el.nextElementSibling;if(lb&&lb.classList.contains('lbl')){lb.style.top=(parseFloat(el.style.top)+d+1)+'px'}}
+  const sk=Math.min(pw*.44,H*.18),rb=Math.min(pw*.32,H*.11);
+  place($id('mbUlt'),pw*.27,H*.03+sk/2+2,sk);place($id('mbSkill'),pw*.73,H*.03+sk/2+2,sk);
+  place($id('mbParry'),pw*.27,H*.37,rb);place($id('mbDash'),pw*.73,H*.37,rb);place($id('mbJump'),pw*.5,H*.5,rb*1.15);place($id('stAtk'),pw*.5,H-big*.62,big);{const z=$id('zAtk');if(z){z.style.left='0';z.style.width=pw+'px';z.style.top=Math.round(H*.6)+'px';z.style.height=Math.round(H*.4)+'px'}}
+  for(const[id,d]of[['mbUlt',sk],['mbSkill',sk]]){const el=$id(id);const lb=el&&el.nextElementSibling;if(lb&&lb.classList.contains('lbl')){lb.style.top=(parseFloat(el.style.top)+d+1)+'px';lb.style.left=(parseFloat(el.style.left)-6)+'px';lb.style.right='auto';lb.style.width=(d+12)+'px';lb.style.fontSize='8px';lb.style.whiteSpace='normal';lb.style.lineHeight='1.05'}}
   {const el=$id('stAtk'),lb=$id('lbAtk');if(el&&lb)lb.style.top=(parseFloat(el.style.top)-13)+'px'}{const el=$id('stMove'),lb=$id('lbMove');if(el&&lb)lb.style.top=(parseFloat(el.style.top)-13)+'px'}}
 function mobBuild(){const fr=$id('frame');if(!fr||$id('mpadL'))return;
-  const L=document.createElement('div');L.className='mpad';L.id='mpadL';L.innerHTML=`<div class="mb sm" id="mbMenu">☰</div><div class="mb sm" id="mbPick">Q</div><div class="mb sm" id="mbDrop">G</div><div class="mb" id="mbParry">Parry</div><div class="mb" id="mbDash">Dash</div><div class="mb gold" id="mbJump">Jump</div><div class="lbl" id="lbMove">Move</div><div class="stk" id="stMove"><div class="knob"></div></div>`;
-  const R=document.createElement('div');R.className='mpad';R.id='mpadR';R.innerHTML=`<div class="stk aim" id="mbUlt"><div class="knob">ULT</div><div class="cd"></div><div class="cdn"></div></div><div class="lbl" id="lbUlt"></div><div class="stk aim" id="mbSkill"><div class="knob">E</div><div class="cd"></div><div class="cdn"></div></div><div class="lbl" id="lbSkill"></div><div class="lbl" id="lbAtk">Attack</div><div class="stk atk" id="stAtk"><div class="knob">ATK</div></div>`;
+  const L=document.createElement('div');L.className='mpad';L.id='mpadL';L.innerHTML=`<div class="mb sm" id="mbMenu">☰</div><div class="mb sm" id="mbPick">Q</div><div class="mb sm" id="mbDrop">G</div><div class="mzone" id="zMove"></div><div class="lbl" id="lbMove">Move</div><div class="stk" id="stMove"><div class="knob"></div></div>`;
+  const R=document.createElement('div');R.className='mpad';R.id='mpadR';R.innerHTML=`<div class="stk aim" id="mbUlt"><div class="knob">ULT</div><div class="cd"></div><div class="cdn"></div></div><div class="lbl" id="lbUlt"></div><div class="stk aim" id="mbSkill"><div class="knob">E</div><div class="cd"></div><div class="cdn"></div></div><div class="lbl" id="lbSkill"></div><div class="mb" id="mbParry">Parry</div><div class="mb" id="mbDash">Dash</div><div class="mb gold" id="mbJump">Jump</div><div class="mzone" id="zAtk"></div><div class="lbl" id="lbAtk">Attack</div><div class="stk atk" id="stAtk"><div class="knob">ATK</div></div>`;
   fr.append(L,R);
   const rm=document.createElement('div');rm.id='rotateMsg';rm.innerHTML='<div><b>⟳</b>Rotate your phone to landscape</div>';document.body.appendChild(rm);
   mkBtn($id('mbMenu'),()=>openPause(!paused));mkBtn($id('mbPick'),()=>openPicker(!pickOpen));mkBtn($id('mbDrop'),()=>{tap.drop=.15});
   mkBtn($id('mbParry'),()=>{keys.parry=1;tap.parry=.15},()=>keys.parry=0);mkBtn($id('mbDash'),()=>{keys.dash=1;tap.dash=.15},()=>keys.dash=0);
   mkBtn($id('mbJump'),()=>{keys.jump=1;tap.jump=.15;jpN++;jpT=T},()=>keys.jump=0);
-  let upLatch=0;mkStick($id('stMove'),{onMove:s=>{const down=s.down;keys.l=down&&s.dx*s.mag<-.3?1:0;keys.r=down&&s.dx*s.mag>.3?1:0;const dn=down&&s.dy*s.mag>.6&&Math.abs(s.dx*s.mag)<.55;keys.down=dn?1:0;if(dn)tap.down=.15;
+  let upLatch=0;mkStick($id('stMove'),{zone:$id('zMove'),onMove:s=>{const down=s.down;keys.l=down&&s.dx*s.mag<-.3?1:0;keys.r=down&&s.dx*s.mag>.3?1:0;const dn=down&&s.dy*s.mag>.6&&Math.abs(s.dx*s.mag)<.55;keys.down=dn?1:0;if(dn)tap.down=.15;
     const up=down&&s.dy*s.mag<-.72;if(up&&!upLatch){upLatch=1;keys.jump=1;tap.jump=.15;jpN++;jpT=T}else if(!up&&upLatch){upLatch=0;keys.jump=0}}});
-  MOB.atk=mkStick($id('stAtk'),{onDown:()=>{if(me&&me.w===8){bardTap()}},onUp:()=>{keys.atk=0;MOB.aimT=.15}});
+  MOB.atk=mkStick($id('stAtk'),{zone:$id('zAtk'),onDown:()=>{if(me&&me.w===8){bardTap()}},onUp:()=>{keys.atk=0;MOB.aimT=.15}});
   // skill / ult: aim stick or plain button depending on the role
   for(const[id,kind]of[['mbSkill','skill'],['mbUlt','ult']]){const el=$id(id);let st=null;
     st=mkStick(el,{onDown:s=>{const aimable=kind==='skill'?SKILL_AIM.has(me&&me.w):ULT_AIM.has(me&&me.w);if(!aimable){s.btn=1;return}s.btn=0;MOB.cast={kind,st:s,area:kind==='skill'?SKILL_AREA.has(me.w):ULT_AREA.has(me.w)}},
@@ -3544,7 +3549,7 @@ function mobSync(){const want=mobDev()&&inGame&&!!me;const fr=$id('frame');if(!f
   if(want!==MOB.on){MOB.on=want;if(want){mobBuild();fr.classList.add('mobplay');document.body.classList.add('mobgame');mobLayout();MOB.w=-1}else{fr.classList.remove('mobplay');document.body.classList.remove('mobgame');for(const k of['l','r','down','atk','jump','parry','dash'])keys[k]=0;MOB.cast=null}}
   if(!MOB.on||!me)return;
   if(me.w!==MOB.w){MOB.w=me.w;const sa=SKILL_AIM.has(me.w),ua=ULT_AIM.has(me.w);const sk=$id('mbSkill'),ul=$id('mbUlt');sk.classList.toggle('aim',sa);ul.classList.toggle('aim',ua);sk.querySelector('.knob').textContent=me.w===8?'Song':'E';
-    $id('lbSkill').textContent=(SKILL_NAME[me.w]||'Skill')+(sa?' · aim':'');$id('lbUlt').textContent=(ULT_NAME[me.w]||'Ult')+(ua?' · aim':'');$id('lbAtk').textContent=me.w===8?'Strum':'Attack'}
+    $id('lbSkill').textContent=SKILL_NAME[me.w]||'Skill';$id('lbUlt').textContent=ULT_NAME[me.w]||'Ult';$id('lbAtk').textContent=me.w===8?'Strum':'Attack'}
   // cooldown dials
   {const sk=$id('mbSkill');const cd=me.scd||0;if(cd>(MOB.scdMax||0)||cd<=0)MOB.scdMax=Math.max(cd,.01);const f=cd>0?cd/MOB.scdMax:0;sk.querySelector('.cd').style.setProperty('--c',f.toFixed(3)+'turn');sk.querySelector('.cdn').textContent=cd>0?Math.ceil(cd):''}
   {const ul=$id('mbUlt');const need=ULT_NEED(me),u=Math.min(need,me.ult||0),f=1-u/need;ul.querySelector('.cd').style.setProperty('--c',f.toFixed(3)+'turn');ul.querySelector('.cdn').textContent=f>0?Math.ceil(need-u):'';ul.classList.toggle('ready',f<=0)}}
