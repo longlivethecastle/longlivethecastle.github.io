@@ -356,7 +356,7 @@ claude-header{display:flex;align-items:center;gap:14px;padding:10px max(16px,cal
           <button class="go" type="submit">Enter the battlefield ▶</button>
         </form>
         <button type="button" class="back" id="backBtn">← Back</button></section>
-      <div class="foot"><span>Beta 1.0 · by Zein · build 1225c</span><span id="lobbyNet"></span></div>
+      <div class="foot"><span>Beta 1.0 · by Zein · build 1225d</span><span id="lobbyNet"></span></div>
     </div>
     <div class="rpick" id="pauseMenu" hidden><div class="rpk pm"><h3 id="pmTitle">Game paused</h3>
       <div class="pml"><button type="button" class="mi wide" id="pmResume"><b>Resume</b><span>Back to the fight</span></button>
@@ -3556,6 +3556,8 @@ function mobSync(){const want=mobDev()&&inGame&&!!me;const fr=$id('frame');if(!f
 function mobAimDraw(){if(!MOB.on||!me||me.dead||!MOB.cast||!MOB.cast.st||!MOB.pt)return;const X0=me.x-cam.x,Y0=me.y-40-cam.y,X1=MOB.pt.x-cam.x,Y1=MOB.pt.y-cam.y;c.save();c.strokeStyle='#ffd24acc';c.lineWidth=4;c.setLineDash([10,8]);c.beginPath();c.moveTo(X0,Y0);c.lineTo(X1,Y1);c.stroke();c.setLineDash([]);
   if(MOB.cast.area){c.fillStyle='#ffd24a33';c.strokeStyle='#ffd24a';c.lineWidth=2;c.beginPath();c.arc(X1,Y1,60,0,7);c.fill();c.stroke()}else{const a=Math.atan2(Y1-Y0,X1-X0);c.fillStyle='#ffd24a';c.beginPath();c.moveTo(X1+Math.cos(a)*14,Y1+Math.sin(a)*14);c.lineTo(X1+Math.cos(a+2.4)*12,Y1+Math.sin(a+2.4)*12);c.lineTo(X1+Math.cos(a-2.4)*12,Y1+Math.sin(a-2.4)*12);c.fill()}c.restore()}
 
+// ---------- auto-update: reload when a newer build is online ----------
+(function(){const BUILD='1225d';if(!/github\.io$/.test(location.hostname))return;try{fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.match(/build ([0-9a-z]+)<\/span>/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('llcUpd')!==m[1]){sessionStorage.setItem('llcUpd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}catch(e){}})();
 requestAnimationFrame(loop);
 window.claude?.hot?.snapshot?.(()=>({nick:nick.value}));
 window.claude?.hot?.ready?.(d=>{if(d?.nick&&!nick.value)nick.value=d.nick});
