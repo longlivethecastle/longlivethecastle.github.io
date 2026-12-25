@@ -283,7 +283,7 @@ claude-header{display:flex;align-items:center;gap:14px;padding:10px max(16px,cal
 .mpad .mb.on,.mpad .stk.on .knob{filter:brightness(1.35)}
 .mpad .mb.gold{background:radial-gradient(circle at 40% 30%,#ffe9a0,#c98a1e);color:#3a1d08;border-color:#3a1d08}
 .mpad .stk{background:radial-gradient(circle,#0b0816 0,#1c1730 70%,#2a2440 100%);border:2px solid #3a3058;box-shadow:inset 0 0 12px #000a}
-.mpad .stk .knob{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:radial-gradient(circle at 40% 30%,#6a628c,#3a3058);border:2px solid #14101f;box-shadow:0 3px 6px #0008;display:grid;place-items:center;pointer-events:none}
+.mpad .stk::before{content:'';position:absolute;inset:-3px;border-radius:50%;pointer-events:none;background:conic-gradient(from calc(var(--ga,0deg) - 30deg),#ffd24a 0deg,#ffd24a88 30deg,transparent 60deg);opacity:var(--gm,0);-webkit-mask:radial-gradient(circle,transparent 64%,#000 66%);mask:radial-gradient(circle,transparent 64%,#000 66%);transition:opacity .15s}.mpad .stk::after{content:'';position:absolute;inset:18%;border-radius:50%;border:1px dashed #ffffff14;pointer-events:none}.mpad .stk .knob{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:radial-gradient(circle at 40% 30%,#6a628c,#3a3058);border:2px solid #14101f;box-shadow:0 3px 6px #0008;display:grid;place-items:center;pointer-events:none}
 .mpad .stk.aim .knob{background:radial-gradient(circle at 40% 30%,#ffe9a0,#c98a1e);color:#3a1d08;border-color:#3a1d08}
 .mpad .stk.atk .knob{background:radial-gradient(circle at 40% 30%,#ff9a8a,#b8323a)}
 .mpad .mzone{position:absolute;z-index:0;touch-action:none}.mpad .stk{pointer-events:none}.mpad #mbSkill,.mpad #mbUlt{pointer-events:auto}.mpad .mb{z-index:2}.mpad .lbl{position:absolute;left:0;right:0;text-align:center;font:600 9px "Chakra Petch",Rubik,sans-serif;color:#cfc6e6;letter-spacing:.06em;text-transform:uppercase;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -360,7 +360,7 @@ claude-header{display:flex;align-items:center;gap:14px;padding:10px max(16px,cal
           <button class="go" type="submit">Enter the battlefield ▶</button>
         </form>
         <button type="button" class="back" id="backBtn">← Back</button></section>
-      <div class="foot"><span>Beta 1.0 · by Zein · build 1225e</span><span id="lobbyNet"></span></div>
+      <div class="foot"><span>Beta 1.0 · by Zein · build 1225f</span><span id="lobbyNet"></span></div>
     </div>
     <div class="rpick" id="pauseMenu" hidden><div class="rpk pm"><h3 id="pmTitle">Game paused</h3>
       <div class="pml"><button type="button" class="mi wide" id="pmResume"><b>Resume</b><span>Back to the fight</span></button>
@@ -934,10 +934,10 @@ function flecheTick(e,dt){const F=e.fle;if(e.dead||winner){e.fle=null;return}F.t
 function phys(e,inp,dt){if(e.chan>0)inp={};if(e.ripo>0)e.ripo-=dt;if(e.fle){flecheTick(e,dt);if(e.fle)inp={}}
   for(const k of['cd','dcd','inv','atk','drop','flash','stun','sw','sq','parry','pcd','comboT','dgap','slow','rip'])if(e[k]>0)e[k]-=dt;
   if(e.dead)return;
-  const ax=(inp.r?1:0)-(inp.l?1:0);
+  const ax=inp.ax!=null?inp.ax:(inp.r?1:0)-(inp.l?1:0);
   if(e.stun>0){e.vx*=1-Math.min(1,dt*2.5)}
   else if(e.dash>0){e.dash-=dt;e.vx=(e.dDir||e.f)*760;if(Math.random()<.7)ghosts.push({x:e.x,y:e.y,f:e.f,t:.22,col:TC[e.t]})}
-  else{e.vx+=(ax*SPD*SPDK(e)-e.vx)*Math.min(1,dt*(e.gr?14:6));if(ax&&!(e.faceT>0))e.f=ax}
+  else{e.vx+=(ax*SPD*SPDK(e)-e.vx)*Math.min(1,dt*(e.gr?14:6));if(ax&&!(e.faceT>0))e.f=Math.sign(ax)}
   if(e.gr){e.aj=1;e.cy=.12}else e.cy=(e.cy||0)-dt;
   if(inp.jump&&(e.gr||e.cy>0&&e.vy>=0)&&e.stun<=0){e.vy=-JV;e.gr=0;e.cy=0;e.aj=1;dust(e.x,e.y,5);if(e===me){sfx('jump',me);me._djN=jpN}}
   else if((e===me?inp.dj:inp.jump&&!e._jh)&&!e.gr&&e.aj>0&&e.stun<=0&&!(DUN&&carrying(e))){e.aj=0;if(e===me)me._djN=jpN;e.vy=-JV*.85;for(let i=0;i<8;i++){const a=i/8*6.283;parts.push({x:e.x+Math.cos(a)*14,y:e.y-4,vx:Math.cos(a)*120,vy:Math.abs(Math.sin(a))*60+20,t:.3,m:.3,col:'#e6ecf2',s:2.5})}if(e===me)sfx('jump',me)}
@@ -2023,6 +2023,7 @@ let updN=0,updT0=0;function update(dt){try{rkTrack(dt);rkClientTick()}catch(e){}
   if(inGame&&me){
     try{mobSync();mobAimTick()}catch(e){}if(myPeer)me.id=myPeer;chargeTick(me,dt);if(me.w===8)bardTick(me,dt);bardRegen(me,dt);
     const K=k=>keys[k]||tap[k]>0;const inp=winner?{}:{dj:jpN!==me._djN&&T-jpT<.15,l:keys.l,r:keys.r,jump:K('jump'),down:K('down'),dash:K('dash'),parry:K('parry')};
+    if(!winner&&MOB.on&&MOB.mv&&MOB.mv.down){const v=MOB.mv.dx*MOB.mv.mag,a=Math.abs(v);inp.ax=a<.18?0:Math.sign(v)*Math.min(1,.4+(a-.18)/.5*.6)}
     if(tap.box>0){tap.box=0;showBox=!showBox;boxBtn.textContent='Hitbox: '+(showBox?'on':'off')}
     const pa=me.atkN,pp=me.parry,pd=me.dash,pv=me.vy;phys(me,inp,dt);me.aimShort=!!keys.down;if((K('atk')||(mouseAtk&&AIM.ok))&&!winner&&!paused)attack(me);
     if(clash){if(tap.atk>0){clash.mine++;tap.atk=0}}else{if(K('ult')){useUlt(me);tap.ult=0}}
@@ -3498,15 +3499,17 @@ function mobAimTick(){if(!MOB.on||!me)return;const A=MOB.atk;
   if(MOB.cast&&MOB.cast.st){const s=MOB.cast.st;if(s.mag>.25)mobSetAim(s.dx,s.dy,MOB.cast.area?140+s.mag*560:1000);else mobAuto(MOB.cast.area?700:900);return}
   if(A&&A.down){if(A.mag>.25)mobSetAim(A.dx,A.dy,1000);else mobAuto(700);keys.atk=1;return}
   if(MOB.aimT>0){MOB.aimT-=1/60;return}AIM.ok=false;MOB.pt=null}
-function mkStick(el,{onMove,onUp,onDown,zone}){const st={el,down:false,dx:0,dy:0,mag:0,max:0,id:null};const kn=el.querySelector('.knob');const Z=zone||el;let ox=0,oy=0,home=null;
+function mkStick(el,{onMove,onUp,onDown,zone}){const st={el,down:false,dx:0,dy:0,mag:0,max:0,id:null};const kn=el.querySelector('.knob');const Z=zone||el;let raf=0,tx=0,ty=0,kx=0,ky=0;
   const R_=()=>el.getBoundingClientRect().width/2;
-  const place=(cx,cy)=>{if(!zone)return;const pr=el.offsetParent.getBoundingClientRect(),R=R_();const x=clamp(cx-pr.left,R,pr.width-R),y=clamp(cy-pr.top,R,pr.height-R);el.style.left=(x-R)+'px';el.style.top=(y-R)+'px'};
-  const upd=e=>{const R=R_();let dx=e.clientX-ox,dy=e.clientY-oy;let m=Math.hypot(dx,dy);if(m>R){const k=(m-R)/m;ox+=dx*k;oy+=dy*k;dx=e.clientX-ox;dy=e.clientY-oy;m=R;place(ox,oy)}
-    st.mag=Math.min(1,m/R);st.dx=m>0.5?dx/m:0;st.dy=m>0.5?dy/m:0;st.max=Math.max(st.max,st.mag);kn.style.transform=`translate(${st.dx*st.mag*R*.8}px,${st.dy*st.mag*R*.8}px)`;onMove&&onMove(st)};
-  Z.addEventListener('pointerdown',e=>{if(st.down)return;e.preventDefault();e.stopPropagation();st.down=true;st.id=e.pointerId;st.max=0;try{Z.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('on');
-    if(zone){home={l:el.style.left,t:el.style.top};ox=e.clientX;oy=e.clientY;place(ox,oy)}else{const r=el.getBoundingClientRect();ox=r.left+r.width/2;oy=r.top+r.height/2}onDown&&onDown(st);upd(e)});
+  const draw=()=>{raf=0;kx+=(tx-kx)*.55;ky+=(ty-ky)*.55;if(Math.abs(tx-kx)<.3&&Math.abs(ty-ky)<.3){kx=tx;ky=ty}kn.style.transform=`translate(${kx.toFixed(1)}px,${ky.toFixed(1)}px)`;if(kx!==tx||ky!==ty)raf=requestAnimationFrame(draw)};
+  const setK=(x,y)=>{tx=x;ty=y;if(!raf)raf=requestAnimationFrame(draw)};
+  const upd=e=>{const r=el.getBoundingClientRect(),R=r.width/2,cx=r.left+R,cy=r.top+R;const dx=e.clientX-cx,dy=e.clientY-cy,m=Math.hypot(dx,dy);
+    const n=m/(R*.78),dz=.12;let mag=n<dz?0:Math.min(1,(n-dz)/(1-dz));mag=mag*mag*(3-2*mag)*.35+mag*.65;
+    st.mag=mag;st.dx=m>1?dx/m:0;st.dy=m>1?dy/m:0;st.max=Math.max(st.max,st.mag);const kr=Math.min(m,R*.78);setK(st.dx*kr,st.dy*kr);
+    el.style.setProperty('--ga',(Math.atan2(st.dy,st.dx)*180/Math.PI+90).toFixed(0)+'deg');el.style.setProperty('--gm',st.mag.toFixed(2));onMove&&onMove(st)};
+  Z.addEventListener('pointerdown',e=>{if(st.down)return;e.preventDefault();e.stopPropagation();st.down=true;st.id=e.pointerId;st.max=0;try{Z.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('on');kn.style.transition='';onDown&&onDown(st);upd(e)});
   Z.addEventListener('pointermove',e=>{if(st.down&&e.pointerId===st.id){e.preventDefault();upd(e)}});
-  const end=e=>{if(!st.down||(e&&e.pointerId!==st.id))return;st.down=false;el.classList.remove('on');kn.style.transform='';if(home){el.style.left=home.l;el.style.top=home.t;home=null}onUp&&onUp(st);st.dx=st.dy=st.mag=0;onMove&&onMove(st)};
+  const end=e=>{if(!st.down||(e&&e.pointerId!==st.id))return;st.down=false;el.classList.remove('on');setK(0,0);el.style.setProperty('--gm','0');onUp&&onUp(st);st.dx=st.dy=st.mag=0;onMove&&onMove(st)};
   for(const ev of['pointerup','pointercancel','lostpointercapture'])Z.addEventListener(ev,end);return st}
 function mkBtn(el,down,up){el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();el.classList.add('on');try{el.setPointerCapture(e.pointerId)}catch(_){}down&&down()});for(const ev of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>{if(!el.classList.contains('on'))return;el.classList.remove('on');up&&up()})}
 function mobCast(kind,st){if(!me||me.dead||winner||paused)return;const area=kind==='skill'?SKILL_AREA.has(me.w):ULT_AREA.has(me.w);
@@ -3529,12 +3532,12 @@ function mobLayout(){const fr=$id('frame');if(!fr)return;const W=innerWidth,H=in
     place($id('mbUlt'),pw*.27,H*.03+sk/2+2,sk);place($id('mbSkill'),pw*.73,H*.03+sk/2+2,sk);
     place($id('mbParry'),pw*.27,H*.37,rb);place($id('mbDash'),pw*.73,H*.37,rb);place($id('mbJump'),pw*.5,H*.5,rb*1.15);place($id('stAtk'),pw*.5,H-big*.62,big);zone('zAtk',H*.6,H*.4,pw)}
   else{const sm=Math.min(Lw*.26,44);const bigL=Math.min(Lw*.9,Ph*.42);big=Math.min(Rw*.56,Ph*.36);sk=Math.min(Rw*.3,Ph*.16);const rb=Math.min(Rw*.24,Ph*.11);
-    place($id('mbMenu'),Lw*.2,sm*.9,sm);place($id('mbPick'),Lw*.5,sm*.9,sm);place($id('mbDrop'),Lw*.8,sm*.9,sm);
-    place($id('stMove'),Lw*.5,Ph*.6,bigL);zone('zMove',sm*1.9,Ph-sm*1.9,Lw);
-    place($id('mbUlt'),Rw*.27,Ph*.04+sk/2+4,sk);place($id('mbSkill'),Rw*.73,Ph*.04+sk/2+4,sk);
-    const ry=Ph*.04+sk+Ph*.1;place($id('mbParry'),Rw*.2,ry,rb);place($id('mbDash'),Rw*.5,ry,rb);place($id('mbJump'),Rw*.8,ry,rb*1.15);
-    place($id('stAtk'),Rw*.5,Ph-big*.62-8,big);zone('zAtk',ry+rb*.75,Ph-(ry+rb*.75),Rw);
-    const ml=$id('stMove');ml.style.width=ml.style.height=bigL+'px'}
+    const cyS=Ph*.66;const bs=Math.min(Lw*.82,Rw*.56,Ph*.34);
+    place($id('mbMenu'),Lw*.22,Ph*.07,sm);place($id('mbPick'),Lw*.5,Ph*.07,sm);place($id('mbDrop'),Lw*.78,Ph*.07,sm);
+    place($id('stMove'),Lw*.5,cyS,bs);zone('zMove',Ph*.16,Ph*.84,Lw);
+    const y1=Ph*.12,y2=Ph*.33;place($id('mbUlt'),Rw*.3,y1,sk);place($id('mbSkill'),Rw*.7,y1,sk);
+    place($id('mbParry'),Rw*.2,y2,rb);place($id('mbDash'),Rw*.5,y2,rb);place($id('mbJump'),Rw*.8,y2,rb*1.12);
+    place($id('stAtk'),Rw*.5,cyS,bs);zone('zAtk',y2+rb*.75,Ph-(y2+rb*.75),Rw);big=bs}
   for(const[id,d]of[['mbUlt',sk],['mbSkill',sk]]){const el=$id(id);const lb=el&&el.nextElementSibling;if(lb&&lb.classList.contains('lbl')){lb.style.top=(parseFloat(el.style.top)+d+1)+'px';lb.style.left=(parseFloat(el.style.left)-6)+'px';lb.style.right='auto';lb.style.width=(d+12)+'px';lb.style.fontSize=port?'9px':'8px';lb.style.whiteSpace='normal';lb.style.lineHeight='1.05'}}
   {const el=$id('stAtk'),lb=$id('lbAtk');if(el&&lb)lb.style.top=(parseFloat(el.style.top)-13)+'px'}{const el=$id('stMove'),lb=$id('lbMove');if(el&&lb)lb.style.top=(parseFloat(el.style.top)-13)+'px'}}
 function mobBuild(){const fr=$id('frame');if(!fr||$id('mpadL'))return;
@@ -3545,7 +3548,7 @@ function mobBuild(){const fr=$id('frame');if(!fr||$id('mpadL'))return;
   mkBtn($id('mbMenu'),()=>openPause(!paused));mkBtn($id('mbPick'),()=>openPicker(!pickOpen));mkBtn($id('mbDrop'),()=>{tap.drop=.15});
   mkBtn($id('mbParry'),()=>{keys.parry=1;tap.parry=.15},()=>keys.parry=0);mkBtn($id('mbDash'),()=>{keys.dash=1;tap.dash=.15},()=>keys.dash=0);
   mkBtn($id('mbJump'),()=>{keys.jump=1;tap.jump=.15;jpN++;jpT=T},()=>keys.jump=0);
-  let upLatch=0;mkStick($id('stMove'),{zone:$id('zMove'),onMove:s=>{const down=s.down;keys.l=down&&s.dx*s.mag<-.3?1:0;keys.r=down&&s.dx*s.mag>.3?1:0;const dn=down&&s.dy*s.mag>.6&&Math.abs(s.dx*s.mag)<.55;keys.down=dn?1:0;if(dn)tap.down=.15;
+  let upLatch=0;MOB.mv=mkStick($id('stMove'),{zone:$id('zMove'),onMove:s=>{const down=s.down;keys.l=down&&s.dx*s.mag<-.3?1:0;keys.r=down&&s.dx*s.mag>.3?1:0;const dn=down&&s.dy*s.mag>.6&&Math.abs(s.dx*s.mag)<.55;keys.down=dn?1:0;if(dn)tap.down=.15;
     const up=down&&s.dy*s.mag<-.72;if(up&&!upLatch){upLatch=1;keys.jump=1;tap.jump=.15;jpN++;jpT=T}else if(!up&&upLatch){upLatch=0;keys.jump=0}}});
   MOB.atk=mkStick($id('stAtk'),{zone:$id('zAtk'),onDown:()=>{if(me&&me.w===8){bardTap()}},onUp:()=>{keys.atk=0;MOB.aimT=.15}});
   // skill / ult: aim stick or plain button depending on the role
@@ -3570,7 +3573,7 @@ function mobAimDraw(){if(!MOB.on||!me||me.dead||!MOB.cast||!MOB.cast.st||!MOB.pt
   if(MOB.cast.area){c.fillStyle='#ffd24a33';c.strokeStyle='#ffd24a';c.lineWidth=2;c.beginPath();c.arc(X1,Y1,60,0,7);c.fill();c.stroke()}else{const a=Math.atan2(Y1-Y0,X1-X0);c.fillStyle='#ffd24a';c.beginPath();c.moveTo(X1+Math.cos(a)*14,Y1+Math.sin(a)*14);c.lineTo(X1+Math.cos(a+2.4)*12,Y1+Math.sin(a+2.4)*12);c.lineTo(X1+Math.cos(a-2.4)*12,Y1+Math.sin(a-2.4)*12);c.fill()}c.restore()}
 
 // ---------- auto-update: reload when a newer build is online ----------
-(function(){const BUILD='1225e';if(!/github\.io$/.test(location.hostname))return;try{fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.match(/build ([0-9a-z]+)<\/span>/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('llcUpd')!==m[1]){sessionStorage.setItem('llcUpd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}catch(e){}})();
+(function(){const BUILD='1225f';if(!/github\.io$/.test(location.hostname))return;try{fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.match(/build ([0-9a-z]+)<\/span>/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('llcUpd')!==m[1]){sessionStorage.setItem('llcUpd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}catch(e){}})();
 requestAnimationFrame(loop);
 window.claude?.hot?.snapshot?.(()=>({nick:nick.value}));
 window.claude?.hot?.ready?.(d=>{if(d?.nick&&!nick.value)nick.value=d.nick});
